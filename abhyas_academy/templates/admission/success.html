@@ -1,0 +1,248 @@
+{% extends "base/base.html" %}
+
+{% block title %}Admission Success - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Success Alert -->
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle fa-2x align-middle"></i>
+                <h4 class="alert-heading ms-3" style="display: inline-block;">Admission Successfully Submitted!</h4>
+                <hr>
+                <p class="mb-0">
+                    Congratulations! Your admission application has been successfully submitted.
+                    You will receive an email with your login credentials shortly.
+                </p>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Credentials Card -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-primary text-white py-4">
+                    <h4 class="mb-0"><i class="fas fa-key"></i> Your Login Credentials</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Important:</strong> Save these credentials in a safe place. You will need them to login to your account.
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted"><small>STUDENT ID</small></label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control form-control-lg" value="{{ student_id }}" readonly>
+                            <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ student_id }}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted"><small>LOGIN ID</small></label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control form-control-lg" value="{{ login_id }}" readonly>
+                            <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ login_id }}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted"><small>TEMPORARY PASSWORD</small></label>
+                        <div class="input-group mb-3">
+                            <input type="password" id="passwordField" class="form-control form-control-lg" value="{{ password }}" readonly>
+                            <button class="btn btn-outline-primary" type="button" onclick="togglePasswordVisibility()">
+                                <i class="fas fa-eye"></i> Show
+                            </button>
+                            <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ password }}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-muted mb-0">
+                        <small><i class="fas fa-info-circle"></i> 
+                        Please change your password after first login for security.
+                        </small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> What's Next?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item mb-4">
+                            <div class="timeline-marker">
+                                <span class="badge bg-success">1</span>
+                            </div>
+                            <div class="timeline-content">
+                                <h6><strong>Check Your Email</strong></h6>
+                                <p class="text-muted mb-0">
+                                    A confirmation email with your credentials has been sent to your registered email address.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item mb-4">
+                            <div class="timeline-marker">
+                                <span class="badge bg-success">2</span>
+                            </div>
+                            <div class="timeline-content">
+                                <h6><strong>Login to Your Account</strong></h6>
+                                <p class="text-muted mb-0">
+                                    Use your Login ID and Temporary Password to access your student portal.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item mb-4">
+                            <div class="timeline-marker">
+                                <span class="badge bg-success">3</span>
+                            </div>
+                            <div class="timeline-content">
+                                <h6><strong>Update Your Profile</strong></h6>
+                                <p class="text-muted mb-0">
+                                    Complete your profile information and change your password for security.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker">
+                                <span class="badge bg-success">4</span>
+                            </div>
+                            <div class="timeline-content">
+                                <h6><strong>Check Admission Status</strong></h6>
+                                <p class="text-muted mb-0">
+                                    Your admission status will be displayed in your dashboard. 
+                                    {% if free_trial %}
+                                    You have a <strong>2-day free trial</strong> - make the most of it!
+                                    {% else %}
+                                    Complete the payment process to finalize your admission.
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Section (if not trial) -->
+            {% if not free_trial %}
+            <div class="card shadow-lg mb-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-credit-card"></i> Complete Payment</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        To confirm your admission, please complete the fee payment of 
+                        <strong class="text-danger">₹50,000</strong> within 7 days.
+                    </p>
+                    <a href="{% url 'payment-gateway' %}" class="btn btn-lg btn-warning fw-bold">
+                        <i class="fas fa-lock"></i> Proceed to Payment
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-lg mb-4 border-success bg-light">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-gift"></i> Free Trial Activated</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        <strong>Enjoy your 2-day free trial!</strong> You get full access to class materials and lectures. 
+                        After the trial period, your admission will be auto-converted if you complete the payment.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Help Section -->
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-4">
+                    <h6 class="mb-3"><i class="fas fa-question-circle text-info"></i> Need Help?</h6>
+                    <p class="text-muted mb-3">
+                        If you face any issues during login or have questions about your admission,
+                        please contact our support team.
+                    </p>
+                    <a href="mailto:support@abhyasacademy.com" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-envelope"></i> Email Support
+                    </a>
+                    <a href="tel:+919876543210" class="btn btn-outline-success">
+                        <i class="fas fa-phone"></i> Call Us
+                    </a>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-4 d-grid gap-2 d-sm-flex justify-content-center">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Go to Login
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline Styling -->
+<style>
+    .timeline {
+        position: relative;
+    }
+    
+    .timeline-item {
+        padding-left: 50px;
+        position: relative;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+    
+    .timeline-marker::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 30px;
+        height: 40px;
+        width: 2px;
+        background-color: #dee2e6;
+    }
+    
+    .timeline-item:last-child .timeline-marker::before {
+        display: none;
+    }
+</style>
+
+<!-- Helper Scripts -->
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Copied to clipboard!');
+        });
+    }
+    
+    function togglePasswordVisibility() {
+        const field = document.getElementById('passwordField');
+        const btn = event.target.closest('button');
+        if (field.type === 'password') {
+            field.type = 'text';
+            btn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide';
+        } else {
+            field.type = 'password';
+            btn.innerHTML = '<i class="fas fa-eye"></i> Show';
+        }
+    }
+</script>
+{% endblock %}

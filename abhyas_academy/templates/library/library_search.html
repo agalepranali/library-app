@@ -1,0 +1,237 @@
+{% extends "base/base.html" %}
+
+{% block title %}Library - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="text-primary"><i class="fas fa-book-open"></i> Library Search</h1>
+            <p class="text-muted">Search and browse our extensive collection of books and digital resources</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="card text-center bg-light">
+                <div class="card-body py-3">
+                    <h3 class="text-success mb-0">45 Seats Available</h3>
+                    <small class="text-muted">Out of 60 total</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="needs-validation">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Search Books</label>
+                                <input type="text" class="form-control" name="q" placeholder="Enter title, author, or ISBN...">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" name="category">
+                                    <option value="">All Categories</option>
+                                    <option value="fiction">Fiction</option>
+                                    <option value="non_fiction">Non-Fiction</option>
+                                    <option value="textbooks">Textbooks</option>
+                                    <option value="reference">Reference</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Availability</label>
+                                <select class="form-select" name="availability">
+                                    <option value="">All Books</option>
+                                    <option value="available">Available</option>
+                                    <option value="issued">Issued</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="#" class="btn btn-outline-secondary">Reset</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">Advanced Mathematics</h6>
+                    <p class="text-muted mb-2"><small>Author: Dr. R.S. Aggarwal</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-318-0156-4</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-success">Available (5 copies)</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-plus"></i> Issue Book
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">English Grammar & Composition</h6>
+                    <p class="text-muted mb-2"><small>Author: Wren & Martin</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-318-0001-7</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-warning">Available (2 copies)</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-plus"></i> Issue Book
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">Science & Technology</h6>
+                    <p class="text-muted mb-2"><small>Author: P. Beiser</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-203-4789-0</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-danger">Not Available</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary w-100" disabled>
+                        <i class="fas fa-hourglass"></i> Waitlist
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">World History</h6>
+                    <p class="text-muted mb-2"><small>Author: Jadunath Sarkar</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-8161-891-7</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-success">Available (3 copies)</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-plus"></i> Issue Book
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">Economic & Social Geography</h6>
+                    <p class="text-muted mb-2"><small>Author: S.D. Sharma</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-7541-025-8</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-success">Available (4 copies)</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-plus"></i> Issue Book
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 book-card">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-book fa-5x text-primary opacity-25"></i>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">Political Science</h6>
+                    <p class="text-muted mb-2"><small>Author: D.N. Shukla</small></p>
+                    <p class="text-muted mb-2"><small>ISBN: 978-81-8161-899-3</small></p>
+                    <div class="mb-3">
+                        <span class="badge bg-warning">Available (1 copy)</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-plus"></i> Issue Book
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Digital Resources Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3 class="text-primary mb-3"><i class="fas fa-digital-tachograph"></i> Digital Resources</h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                    <h6 class="card-title">Mathematics Formulas Book</h6>
+                    <p class="text-muted mb-3"><small>PDF Document</small></p>
+                    <a href="#" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-video fa-3x text-danger mb-3"></i>
+                    <h6 class="card-title">Chemistry Lab Videos</h6>
+                    <p class="text-muted mb-3"><small>Video Lectures</small></p>
+                    <a href="#" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-play"></i> Watch
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-music fa-3x text-danger mb-3"></i>
+                    <h6 class="card-title">Physics Podcasts</h6>
+                    <p class="text-muted mb-3"><small>Audio Content</small></p>
+                    <a href="#" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-headphones"></i> Listen
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .book-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

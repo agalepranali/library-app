@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhyas Academy - Student Management System</title>
+    <link rel="stylesheet" href="assets/css/style.css?v=2">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=3">
+</head>
+
+<body>
+    <div id="app" class="app-container">
+        <!-- Login Page -->
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="login-header">
+                        <h1>Abhyas Academy</h1>
+                        <p>Student Management System</p>
+                    </div>
+
+                    <form id="loginForm" class="login-form">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" placeholder="student@academy.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" placeholder="Enter your password"
+                                required>
+                        </div>
+
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="rememberMe" name="rememberMe">
+                            <label for="rememberMe">Remember me</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Login</button>
+
+                        <div id="loginError" class="alert alert-error" style="display: none;"></div>
+                    </form>
+
+                    <div class="login-footer">
+                        <p class="text-muted">Demo Credentials:</p>
+                        <small>Admin: admin / admin@123</small><br>
+                        <small>Student: student_1@academy.com / student@123</small><br>
+                        <small>Teacher: teacher_1@academy.com / teacher@123</small><br>
+                        <small>Parent: parent_1@academy.com / parent@123</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="mainPage" class="page">
+            <!-- Header/Navigation -->
+            <nav class="navbar">
+                <div class="navbar-container">
+                    <div class="navbar-brand">
+                        <h2>Abhyas Academy</h2>
+                    </div>
+
+                    <ul class="navbar-menu" id="navbarMenu">
+                        <li><a href="#" data-page="dashboard" class="nav-link">Dashboard</a></li>
+                        <li><a href="#" data-page="profile" class="nav-link">Profile</a></li>
+                        <li><a href="#" data-page="courses" class="nav-link">Courses</a></li>
+                        <li><a href="#" data-page="attendance" class="nav-link">Attendance</a></li>
+                        <li><a href="#" data-page="results" class="nav-link">Results</a></li>
+                        <li><a href="#" data-page="library" class="nav-link">Library</a></li>
+                        <li><a href="#" data-page="payments" class="nav-link">Payments</a></li>
+                    </ul>
+
+                    <div class="navbar-right">
+                        <div class="user-info">
+                            <span id="userDisplayName" class="user-name">User</span>
+                            <span id="userRole" class="user-role">Role</span>
+                        </div>
+                        <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Sidebar for Desktop -->
+            <div class="sidebar">
+                <ul class="sidebar-menu" id="sidebarMenu">
+                    <li><a href="#" data-page="dashboard" class="sidebar-link">
+                            <span class="icon">📊</span> Dashboard
+                        </a></li>
+                    <li><a href="#" data-page="profile" class="sidebar-link">
+                            <span class="icon">👤</span> Profile
+                        </a></li>
+                    <li><a href="#" data-page="courses" class="sidebar-link">
+                            <span class="icon">📚</span> Courses
+                        </a></li>
+                    <li><a href="#" data-page="attendance" class="sidebar-link">
+                            <span class="icon">📝</span> Attendance
+                        </a></li>
+                    <li><a href="#" data-page="results" class="sidebar-link">
+                            <span class="icon">📊</span> Results
+                        </a></li>
+                    <li><a href="#" data-page="library" class="sidebar-link">
+                            <span class="icon">📖</span> Library
+                        </a></li>
+                    <li><a href="#" data-page="payments" class="sidebar-link">
+                            <span class="icon">💳</span> Payments
+                        </a></li>
+                </ul>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="main-content">
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="content-page active">
+                    <div class="page-header">
+                        <h1>Dashboard</h1>
+                        <p id="dashboardSubtitle">Welcome back!</p>
+                    </div>
+                    <div id="dashboardContent">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Profile Page -->
+                <div id="profilePage" class="content-page">
+                    <div class="page-header">
+                        <h1>My Profile</h1>
+                    </div>
+                    <div id="profileContent" class="profile-container">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Courses Page -->
+                <div id="coursesPage" class="content-page">
+                    <div class="page-header">
+                        <h1>My Courses</h1>
+                    </div>
+                    <div id="coursesContent">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Attendance Page -->
+                <div id="attendancePage" class="content-page">
+                    <div class="page-header">
+                        <h1>Attendance</h1>
+                    </div>
+                    <div id="attendanceContent" class="attendance-container">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Results Page -->
+                <div id="resultsPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Test Results</h1>
+                    </div>
+                    <div id="resultsContent" class="results-container">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Library Page -->
+                <div id="libraryPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Library</h1>
+                        <div class="search-bar">
+                            <input type="text" id="bookSearch" placeholder="Search books..." class="search-input">
+                            <button class="btn btn-primary btn-sm">Search</button>
+                        </div>
+                    </div>
+                    <div id="libraryContent">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Payments Page -->
+                <div id="paymentsPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Payments & Fees</h1>
+                    </div>
+                    <div id="paymentsContent" class="payments-container">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/config.js?v=2"></script>
+    <script src="assets/js/api.js?v=2"></script>
+    <script src="assets/js/auth.js?v=2"></script>
+    <script src="assets/js/ui.js?v=5"></script>
+    <script src="assets/js/dashboard.js?v=3"></script>
+    <script src="assets/js/profile.js?v=2"></script>
+    <script src="assets/js/courses.js?v=3"></script>
+    <script src="assets/js/attendance.js?v=3"></script>
+    <script src="assets/js/results.js?v=3"></script>
+    <script src="assets/js/library.js?v=4"></script>
+    <script src="assets/js/payments.js?v=2"></script>
+    <script src="assets/js/app.js?v=2"></script>
+</body>
+
+</html>

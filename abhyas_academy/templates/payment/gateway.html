@@ -1,0 +1,184 @@
+{% extends "base/base.html" %}
+
+{% block title %}Payment - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary"><i class="fas fa-credit-card"></i> Fee Payment</h2>
+                        <p class="text-muted">Secure payment gateway via Razorpay</p>
+                    </div>
+
+                    <!-- Payment Summary -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="text-muted mb-1"><small>STUDENT NAME</small></p>
+                                    <p class="mb-3"><strong>Rahul Kumar</strong></p>
+                                    
+                                    <p class="text-muted mb-1"><small>STUDENT ID</small></p>
+                                    <p class="mb-0"><strong>ABY2026001</strong></p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <p class="text-muted mb-1"><small>COURSE</small></p>
+                                    <p class="mb-3"><strong>Class 12-A</strong></p>
+                                    
+                                    <p class="text-muted mb-1"><small>ACADEMIC YEAR</small></p>
+                                    <p class="mb-0"><strong>2025-2026</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Breakdown -->
+                    <h5 class="mb-3"><i class="fas fa-list"></i> Fee Breakdown</h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Tuition Fee</strong></td>
+                                    <td class="text-end">₹15,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Laboratory Fee</strong></td>
+                                    <td class="text-end">₹1,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Library Fee</strong></td>
+                                    <td class="text-end">₹1,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Sports Activities</strong></td>
+                                    <td class="text-end">₹1,000</td>
+                                </tr>
+                                <tr class="border-top border-bottom">
+                                    <td><h6 class="mb-0">Total Amount Due</h6></td>
+                                    <td class="text-end"><h6 class="mb-0 text-danger">₹50,000</h6></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Discount/Offer (if applicable) -->
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-tag"></i> <strong>Special Offer:</strong> Early bird discount of 5% available (Save ₹2,500)
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <h5 class="mb-3"><i class="fas fa-wallet"></i> Select Payment Method</h5>
+                    <div class="mb-4">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="credit" value="credit" checked>
+                            <label class="form-check-label" for="credit">
+                                <i class="fas fa-credit-card"></i> <strong>Credit/Debit Card</strong>
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="netbanking" value="netbanking">
+                            <label class="form-check-label" for="netbanking">
+                                <i class="fas fa-university"></i> <strong>Net Banking</strong>
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="upi" value="upi">
+                            <label class="form-check-label" for="upi">
+                                <i class="fas fa-mobile-alt"></i> <strong>UPI</strong>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="wallet" value="wallet">
+                            <label class="form-check-label" for="wallet">
+                                <i class="fas fa-wallet"></i> <strong>Wallet/Prepaid</strong>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    <div class="form-group mb-4">
+                        <label class="form-label">Special Instructions (Optional)</label>
+                        <textarea class="form-control" rows="3" placeholder="Enter any special payment instructions or notes..."></textarea>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I agree to the <a href="#" class="text-primary">terms and conditions</a> and <a href="#" class="text-primary">payment policies</a>
+                        </label>
+                    </div>
+
+                    <!-- Payment Button -->
+                    <div class="d-grid">
+                        <button class="btn btn-primary btn-lg fw-bold" onclick="processPayment()">
+                            <i class="fas fa-lock"></i> Pay Securely ₹50,000
+                        </button>
+                    </div>
+
+                    <p class="text-muted text-center mt-3 mb-0">
+                        <small><i class="fas fa-shield-alt"></i> Secure payment powered by Razorpay</small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Security Info -->
+            <div class="card mt-4">
+                <div class="card-body py-2">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <small class="text-muted"><i class="fas fa-lock text-success"></i> 256-bit SSL Encryption</small>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted"><i class="fas fa-shield-alt text-success"></i> PCI DSS Certified</small>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted"><i class="fas fa-check-circle text-success"></i> Safe & Secure</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Payment Help</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-2"><small><strong>Need Help?</strong></small></p>
+                    <p class="text-muted mb-3"><small>Contact our support team for payment assistance</small></p>
+                    <a href="mailto:payments@abhyas.com" class="btn btn-sm btn-outline-info w-100 mb-2">
+                        <i class="fas fa-envelope"></i> Email Support
+                    </a>
+                    <a href="tel:+919876543210" class="btn btn-sm btn-outline-info w-100">
+                        <i class="fas fa-phone"></i> Call Now
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-check-circle"></i> Payment Receipt</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3"><small>After successful payment, you will receive an email with receipt and transaction details</small></p>
+                    <small class="text-muted">Receipts are also available in the student portal under "Payment History"</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function processPayment() {
+        // Razorpay payment integration
+        alert('Redirecting to payment gateway...');
+        // In production, this would initialize Razorpay checkout
+    }
+</script>
+{% endblock %}

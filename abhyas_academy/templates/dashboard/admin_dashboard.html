@@ -1,0 +1,235 @@
+{% extends "base/base.html" %}
+
+{% block title %}Admin Dashboard - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-auto">
+            <h1 class="text-primary"><i class="fas fa-admin-admin"></i> Admin Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-user-graduate fa-2x text-primary mb-3"></i>
+                    <h6 class="text-muted">Total Students</h6>
+                    <h2 class="text-primary">1,245</h2>
+                    <small class="text-success">↑ 45 this month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-hourglass text-warning fa-2x mb-3"></i>
+                    <h6 class="text-muted">Pending Admissions</h6>
+                    <h2 class="text-warning">23</h2>
+                    <small class="text-muted">Awaiting approval</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-money-bill-wave fa-2x text-success mb-3"></i>
+                    <h6 class="text-muted">Revenue This Month</h6>
+                    <h2 class="text-success">₹12.5L</h2>
+                    <small class="text-muted">From 85 admissions</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-user-tie fa-2x text-info mb-3"></i>
+                    <h6 class="text-muted">Faculty Members</h6>
+                    <h2 class="text-info">34</h2>
+                    <small class="text-muted">Across 10 subjects</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Pending Admissions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Pending Admissions (23)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Course</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Rahul Kumar</strong></td>
+                                    <td>Class 12</td>
+                                    <td>18 Feb 2026</td>
+                                    <td><span class="badge bg-warning">Documents Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Priya Singh</strong></td>
+                                    <td>Class 11</td>
+                                    <td>19 Feb 2026</td>
+                                    <td><span class="badge bg-success">Documents Verified</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Amit Patel</strong></td>
+                                    <td>Class 10</td>
+                                    <td>20 Feb 2026</td>
+                                    <td><span class="badge bg-warning">Under Review</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activities</h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list">
+                        <div class="d-flex mb-3">
+                            <div class="badge bg-success me-3" style="height: fit-content;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0"><strong>Admission Approved</strong></p>
+                                <small class="text-muted">Neha Sharma - Class 12-A | 22 Feb, 10:30 AM</small>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="badge bg-primary me-3" style="height: fit-content;">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0"><strong>Data Exported</strong></p>
+                                <small class="text-muted">Admission data exported to Excel | 22 Feb, 9:15 AM</small>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="badge bg-warning text-dark me-3" style="height: fit-content;">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0"><strong>Course Updated</strong></p>
+                                <small class="text-muted">Class 12 fees updated to ₹50,000 | 21 Feb, 3:45 PM</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Stats -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Enrollment Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <small>Class 12</small>
+                            <small class="fw-bold">250/300</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 83%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <small>Class 11</small>
+                            <small class="fw-bold">280/350</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <small>Class 10</small>
+                            <small class="fw-bold">315/400</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 79%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Links -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Management</h5>
+                </div>
+                <div class="card-body p-0">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-users"></i> Manage Students
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-book"></i> Manage Courses
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-chalkboard-teacher"></i> Manage Faculty
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-file-invoice-dollar"></i> Payment Management
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-book-open"></i> Library Management
+                    </a>
+                </div>
+            </div>
+
+            <!-- Reports -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-pdf"></i> Generate Reports</h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-sm btn-outline-secondary w-100 mb-2">
+                        <i class="fas fa-download"></i> Admission Report
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary w-100 mb-2">
+                        <i class="fas fa-download"></i> Student Progress
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="fas fa-download"></i> Financial Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

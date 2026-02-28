@@ -1,0 +1,360 @@
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Tablets (768px and down) */
+@media (max-width: 768px) {
+    .navbar-container {
+        padding: 10px 16px;
+    }
+
+    .navbar-brand h2 {
+        font-size: 18px;
+    }
+
+    .navbar-menu {
+        display: none;
+        margin-left: 0;
+    }
+
+    .navbar-menu.active {
+        display: flex;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background-color: white;
+        border-bottom: 1px solid var(--border-color);
+        padding: 16px;
+        gap: 0;
+        z-index: 999;
+    }
+
+    .navbar-menu.active .nav-link {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar {
+        display: none;
+        position: fixed;
+        left: -250px;
+        top: 60px;
+        width: 250px;
+        height: calc(100vh - 60px);
+        transition: left 0.3s ease;
+        z-index: 900;
+    }
+
+    .sidebar.active {
+        display: block;
+        left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .search-input {
+        width: 100%;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .profile-container {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .info-row {
+        grid-template-columns: 100px 1fr;
+        gap: 10px;
+    }
+
+    .courses-grid,
+    .library-container {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .table {
+        font-size: 12px;
+    }
+
+    .table th,
+    .table td {
+        padding: 8px;
+    }
+
+    .attendance-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .toast-container {
+        left: 10px;
+        right: 10px;
+    }
+
+    .toast {
+        min-width: auto;
+        width: 100%;
+    }
+}
+
+/* Mobile (480px and down) */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 24px;
+    }
+
+    .navbar-container {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .navbar-brand h2 {
+        font-size: 16px;
+    }
+
+    .navbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .page-header h1 {
+        font-size: 20px;
+    }
+
+    .search-bar {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .search-input {
+        width: 100%;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .profile-container {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 40px;
+    }
+
+    .profile-name {
+        font-size: 18px;
+    }
+
+    .info-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .info-label {
+        font-weight: bold;
+    }
+
+    .courses-grid,
+    .library-container {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .card-body {
+        font-size: 13px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .table {
+        font-size: 11px;
+        overflow-x: auto;
+    }
+
+    .table th,
+    .table td {
+        padding: 6px 4px;
+    }
+
+    .attendance-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-percentage {
+        font-size: 24px;
+    }
+
+    .attendance-label {
+        font-size: 11px;
+    }
+
+    .empty-icon {
+        font-size: 48px;
+    }
+
+    .empty-title {
+        font-size: 18px;
+    }
+
+    .empty-message {
+        font-size: 13px;
+    }
+}
+
+/* Large screens (1200px and above) */
+@media (min-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .courses-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .library-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Extra large screens (1400px and above) */
+@media (min-width: 1400px) {
+    .main-content {
+        max-width: 1400px;
+        margin-left: 250px;
+        margin-right: auto;
+    }
+}
+
+/* Dark mode support (future enhancement) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --light-bg: #1e293b;
+        --border-color: #334155;
+        --text-dark: #f1f5f9;
+        --text-light: #cbd5e1;
+    }
+
+    body {
+        background-color: #0f172a;
+    }
+
+    .card,
+    .login-card,
+    .profile-card,
+    .profile-info,
+    .stat-card,
+    .course-card,
+    .book-card,
+    .attendance-container,
+    .results-container,
+    .payments-container,
+    .toast {
+        background-color: #1e293b;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    .navbar,
+    .sidebar {
+        background-color: #1e293b;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"],
+    .form-group input[type="number"],
+    .form-group input[type="date"],
+    .form-group textarea,
+    .form-group select,
+    .search-input {
+        background-color: #0f172a;
+        color: var(--text-dark);
+        border-color: var(--border-color);
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+        background-color: #0f172a;
+    }
+
+    .table tbody tr:hover {
+        background-color: #334155;
+    }
+}
+
+/* Print styles */
+@media print {
+
+    .navbar,
+    .sidebar,
+    .btn,
+    .search-bar {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid var(--border-color);
+    }
+}

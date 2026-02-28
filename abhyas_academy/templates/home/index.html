@@ -1,0 +1,129 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Home - Abhyas Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div style="background: linear-gradient(135deg, #1f4788 0%, #2e5d9f 100%); color: white; padding: 80px 0; text-align: center;">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Welcome to Abhyas Academy Akola</h1>
+        <p class="lead mb-4">Excellence in Education & Library Management</p>
+        <a href="{% url 'admission_form' %}" class="btn btn-light btn-lg me-3">
+            <i class="fas fa-clipboard"></i> Apply for Admission
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+    </div>
+</div>
+
+<!-- Announcements Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4"><i class="fas fa-bullhorn"></i> Latest Announcements</h2>
+        <div class="row">
+            {% for announcement in announcements %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        {% if announcement.image %}
+                            <img src="{{ announcement.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                {% if announcement.is_pinned %}
+                                    <span class="badge bg-danger"><i class="fas fa-thumbtack"></i> Pinned</span>
+                                {% endif %}
+                                {{ announcement.title }}
+                            </h5>
+                            <p class="card-text text-muted small">{{ announcement.publish_date }}</p>
+                            <p class="card-text">{{ announcement.description|truncatewords:20 }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-muted">No announcements at the moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background-color: #f8f9fa;">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Services</h2>
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-book fa-3x mb-3" style="color: #1f4788;"></i>
+                    <h5>Online Admission</h5>
+                    <p>Easy and hassle-free online admission with instant confirmation</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-library fa-3x mb-3" style="color: #1f4788;"></i>
+                    <h5>Library Management</h5>
+                    <p>Access to extensive digital and physical library resources</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-tasks fa-3x mb-3" style="color: #1f4788;"></i>
+                    <h5>Quiz & Assessments</h5>
+                    <p>Regular quizzes, tests, and performance tracking</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-chart-line fa-3x mb-3" style="color: #1f4788;"></i>
+                    <h5>Performance Analytics</h5>
+                    <p>Detailed progress reports and performance analytics</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Courses Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4"><i class="fas fa-graduation-cap"></i> Our Courses</h2>
+        <p class="lead mb-4">We offer comprehensive courses from Class 6 to 12 and entrance exam coaching</p>
+        <div class="row">
+            {% for course in courses_list|slice:":4" %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ course.name }}</h5>
+                            <p class="card-text">
+                                <strong>Level:</strong> {{ course.level }}<br>
+                                <strong>Medium:</strong> {{ course.medium }}<br>
+                                <strong>Annual Fee:</strong> ₹{{ course.annual_fee }}<br>
+                                <strong>Available Seats:</strong> {{ course.available_seats }}/{{ course.total_seats }}
+                            </p>
+                            <a href="{% url 'course_detail' course.id %}" class="btn btn-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'courses' %}" class="btn btn-outline-primary">View All Courses</a>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section style="background: linear-gradient(135deg, #1f4788 0%, #2e5d9f 100%); color: white; padding: 50px 0; text-align: center;">
+    <div class="container">
+        <h2 class="mb-4">Ready to Start Your Journey?</h2>
+        <p class="lead mb-4">Join hundreds of successful students at Abhyas Academy</p>
+        <a href="{% url 'admission_form' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-clipboard"></i> Apply Now
+        </a>
+    </div>
+</section>
+{% endblock %}

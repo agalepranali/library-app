@@ -1,0 +1,160 @@
+{% extends "base/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Profile - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary"><i class="fas fa-user-edit"></i> Edit Profile</h2>
+                        <p class="text-muted">Update your personal information</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <div class="text-center mb-4">
+                            <div class="avatar-lg bg-primary text-white rounded-circle mx-auto d-flex align-items-center justify-content-center" 
+                                 style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <small class="text-muted d-block mt-2">Change your profile picture</small>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <fieldset class="mb-4">
+                            <legend class="text-primary mb-3"><i class="fas fa-user"></i> Personal Information</legend>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" value="{{ user.first_name }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" value="{{ user.last_name }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" value="{{ user.phone_number }}" placeholder="+91">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Address</label>
+                                <textarea class="form-control" rows="3" placeholder="Enter your complete address">{{ user.address }}</textarea>
+                            </div>
+                        </fieldset>
+
+                        <!-- Account Security -->
+                        <fieldset class="mb-4">
+                            <legend class="text-primary mb-3"><i class="fas fa-lock"></i> Account Security</legend>
+                            
+                            <div class="mb-3">
+                                <a href="#" class="btn btn-outline-warning">
+                                    <i class="fas fa-key"></i> Change Password
+                                </a>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="twofa">
+                                <label class="form-check-label" for="twofa">
+                                    <strong>Enable Two-Factor Authentication</strong> (Recommended for security)
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- Preferences -->
+                        <fieldset class="mb-4">
+                            <legend class="text-primary mb-3"><i class="fas fa-sliders-h"></i> Preferences</legend>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="email-notif" checked>
+                                <label class="form-check-label" for="email-notif">
+                                    Receive email notifications
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="sms-notif">
+                                <label class="form-check-label" for="sms-notif">
+                                    Receive SMS alerts
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Preferred Language</label>
+                                <select class="form-select">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="ma">Marathi</option>
+                                </select>
+                            </div>
+                        </fieldset>
+
+                        <!-- Danger Zone -->
+                        <fieldset class="mb-4 border-danger">
+                            <legend class="text-danger mb-3"><i class="fas fa-exclamation-triangle"></i> Danger Zone</legend>
+                            
+                            <div class="alert alert-danger" role="alert">
+                                <strong>Deactivate Account</strong><br>
+                                Once you deactivate your account, there is no going back.
+                            </div>
+
+                            <button type="button" class="btn btn-outline-danger">
+                                <i class="fas fa-trash"></i> Deactivate Account
+                            </button>
+                        </fieldset>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-sm-flex">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    fieldset {
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 1.5rem;
+    }
+    fieldset.border-danger {
+        border-color: #dc3545 !important;
+    }
+    legend {
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 0 0.75rem;
+    }
+</style>
+{% endblock %}

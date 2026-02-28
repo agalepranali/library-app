@@ -1,0 +1,272 @@
+{% extends "base/base.html" %}
+
+{% block title %}Take a Quiz - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="text-primary"><i class="fas fa-clipboard-list"></i> Available Quizzes</h1>
+            <p class="text-muted">Test your knowledge and improve your skills</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Filter by Subject</label>
+                            <select class="form-select">
+                                <option value="">All Subjects</option>
+                                <option value="math">Mathematics</option>
+                                <option value="english">English</option>
+                                <option value="science">Science</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Difficulty Level</label>
+                            <select class="form-select">
+                                <option value="">All Levels</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary w-100"><i class="fas fa-search"></i> Filter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Cards -->
+    <div class="row">
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">Mathematics - Chapter 5</h5>
+                        <span class="badge bg-success">Easy</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Trigonometry Basics</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 15 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 30 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 82%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 3/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar" role="progressbar" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">English - Vocabulary</h5>
+                        <span class="badge bg-warning">Medium</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Advanced Word Usage</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 20 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 25 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 75%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 2/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 40%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">Science - Physics</h5>
+                        <span class="badge bg-danger">Hard</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Quantum Mechanics</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 25 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 45 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 68%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 1/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">Chemistry - Organic</h5>
+                        <span class="badge bg-success">Easy</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Basic Organic Compounds</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 12 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 20 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 90%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 2/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 80%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">History - Medieval India</h5>
+                        <span class="badge bg-warning">Medium</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Mughal Period</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 18 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 30 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 85%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 3/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">Geography - India</h5>
+                        <span class="badge bg-info">Medium</span>
+                    </div>
+                    <p class="text-muted mb-3"><small>Physical Features</small></p>
+                    
+                    <div class="quiz-info mb-3">
+                        <small><i class="fas fa-question-circle"></i> 16 Questions</small><br>
+                        <small><i class="fas fa-clock"></i> 25 minutes</small><br>
+                        <small><i class="fas fa-star"></i> Your Best: 88%</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Attempts: 2/5</small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 40%"></div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Section -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Top Performers (All Time)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Quizzes Taken</th>
+                                <th>Average Score</th>
+                                <th>Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-warning">🥇 1st</span></td>
+                                <td>Aarush Kumar</td>
+                                <td>28</td>
+                                <td>92.3%</td>
+                                <td><strong>2,584</strong></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-secondary">🥈 2nd</span></td>
+                                <td>Ananya Sharma</td>
+                                <td>26</td>
+                                <td>89.7%</td>
+                                <td><strong>2,331</strong></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">🥉 3rd</span></td>
+                                <td>Rohan Patel</td>
+                                <td>25</td>
+                                <td>87.5%</td>
+                                <td><strong>2,187</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
