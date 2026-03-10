@@ -260,7 +260,7 @@ class TestResult(models.Model):
         super().save(*args, **kwargs)
 
 
-class Notes(models.Model):
+class Note(models.Model):
     """
     Study materials and notes
     """
@@ -274,7 +274,7 @@ class Notes(models.Model):
     ]
     
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='notes')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='study_notes')
     title = models.CharField(max_length=300)
     content_type = models.CharField(max_length=20, choices=CONTENT_TYPE)
     description = models.TextField(blank=True, null=True)
@@ -289,6 +289,8 @@ class Notes(models.Model):
     
     class Meta:
         db_table = 'notes'
+        verbose_name = 'Note'
+        verbose_name_plural = 'Notes'
         ordering = ['-created_at']
     
     def __str__(self):
@@ -312,7 +314,9 @@ class Syllabus(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        db_table = 'syllabus'
+        db_table = 'syllabi'
+        verbose_name = 'Syllabus'
+        verbose_name_plural = 'Syllabi'
     
     def __str__(self):
         return f"Syllabus - {self.course.name}"

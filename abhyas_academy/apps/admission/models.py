@@ -100,7 +100,7 @@ class Admission(models.Model):
         ordering = ['-admission_date']
         verbose_name_plural = 'Admissions'
         indexes = [
-            models.Index(fields=['student_id']),
+            models.Index(fields=['admission_student_id']),
             models.Index(fields=['status']),
             models.Index(fields=['admission_date']),
         ]

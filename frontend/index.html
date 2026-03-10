@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abhyas Academy - Student Management System</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=2">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=3">
+    <link rel="stylesheet" href="assets/css/style.css?v=14">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=12">
+    <link rel="stylesheet" href="assets/css/admin-forms.css?v=12">
 </head>
 
 <body>
@@ -22,8 +23,9 @@
 
                     <form id="loginForm" class="login-form">
                         <div class="form-group">
-                            <label for="email">Email Address</label>
-                            <input type="email" id="email" name="email" placeholder="student@academy.com" required>
+                            <label for="loginIdentifier">Username or Email</label>
+                            <input type="text" id="loginIdentifier" name="username"
+                                placeholder="Enter username or email" required>
                         </div>
 
                         <div class="form-group">
@@ -42,13 +44,13 @@
                         <div id="loginError" class="alert alert-error" style="display: none;"></div>
                     </form>
 
-                    <div class="login-footer">
+                    <!-- <div class="login-footer">
                         <p class="text-muted">Demo Credentials:</p>
                         <small>Admin: admin / admin@123</small><br>
                         <small>Student: student_1@academy.com / student@123</small><br>
                         <small>Teacher: teacher_1@academy.com / teacher@123</small><br>
                         <small>Parent: parent_1@academy.com / parent@123</small>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -64,6 +66,7 @@
 
                     <ul class="navbar-menu" id="navbarMenu">
                         <li><a href="#" data-page="dashboard" class="nav-link">Dashboard</a></li>
+                        <li><a href="#" data-page="users" class="nav-link">Users</a></li>
                         <li><a href="#" data-page="profile" class="nav-link">Profile</a></li>
                         <li><a href="#" data-page="courses" class="nav-link">Courses</a></li>
                         <li><a href="#" data-page="attendance" class="nav-link">Attendance</a></li>
@@ -84,33 +87,85 @@
 
             <!-- Sidebar for Desktop -->
             <div class="sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">NAVIGATION</span>
+                </div>
                 <ul class="sidebar-menu" id="sidebarMenu">
-                    <li><a href="#" data-page="dashboard" class="sidebar-link">
+                    <li><a href="#" data-page="dashboard" class="sidebar-item active">
                             <span class="icon">📊</span> Dashboard
                         </a></li>
-                    <li><a href="#" data-page="profile" class="sidebar-link">
-                            <span class="icon">👤</span> Profile
-                        </a></li>
-                    <li><a href="#" data-page="courses" class="sidebar-link">
+
+                    <li class="menu-divider">ACADEMICS</li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="courses" class="sidebar-item">
                             <span class="icon">📚</span> Courses
+                        </a>
+                    </li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="attendance" class="sidebar-item">
+                            <span class="icon">📅</span> Attendance
+                        </a>
+                    </li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="results" class="sidebar-item">
+                            <span class="icon">🏆</span> Test Results
+                        </a>
+                    </li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="syllabi" class="sidebar-item">
+                            <span class="icon">📑</span> Syllabi
+                        </a>
+                    </li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="notes" class="sidebar-item">
+                            <span class="icon">📝</span> Study Notes
+                        </a>
+                    </li>
+
+                    <li class="menu-divider">ACCOUNTS & AUTH</li>
+                    <li class="admin-only">
+                        <a href="#" data-page="users" class="sidebar-item">
+                            <span class="icon">👥</span> User Management
+                        </a>
+                    </li>
+                    <li><a href="#" data-page="profile" class="sidebar-item">
+                            <span class="icon">👤</span> My Profile
                         </a></li>
-                    <li><a href="#" data-page="attendance" class="sidebar-link">
-                            <span class="icon">📝</span> Attendance
-                        </a></li>
-                    <li><a href="#" data-page="results" class="sidebar-link">
-                            <span class="icon">📊</span> Results
-                        </a></li>
-                    <li><a href="#" data-page="library" class="sidebar-link">
+
+                    <li class="menu-divider">MANAGEMENT</li>
+                    <li class="admin-only faculty-only accountant-only">
+                        <a href="#" data-page="admissions" class="sidebar-item">
+                            <span class="icon">🎓</span> Admissions
+                        </a>
+                    </li>
+                    <li class="admin-only accountant-only student-only">
+                        <a href="#" data-page="payments" class="sidebar-item">
+                            <span class="icon">💳</span> Fee Payments
+                        </a>
+                    </li>
+                    <li class="admin-only librarian-only">
+                        <a href="#" data-page="library" class="sidebar-item">
                             <span class="icon">📖</span> Library
-                        </a></li>
-                    <li><a href="#" data-page="payments" class="sidebar-link">
-                            <span class="icon">💳</span> Payments
-                        </a></li>
+                        </a>
+                    </li>
+                    <li class="admin-only faculty-only student-only">
+                        <a href="#" data-page="quiz" class="sidebar-item">
+                            <span class="icon">❓</span> Quizzes
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="gallery" class="sidebar-item">
+                            <span class="icon">🖼️</span> Photo Gallery
+                        </a>
+                    </li>
                 </ul>
             </div>
 
             <!-- Main Content Area -->
             <div class="main-content">
+                <!-- Breadcrumbs -->
+                <nav id="breadcrumb" class="breadcrumb"></nav>
+
                 <!-- Dashboard Page -->
                 <div id="dashboardPage" class="content-page active">
                     <div class="page-header">
@@ -119,6 +174,24 @@
                     </div>
                     <div id="dashboardContent">
                         <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- User Management Page -->
+                <div id="usersPage" class="content-page">
+                    <div class="page-header">
+                        <h1>User Management</h1>
+                        <div class="header-actions">
+                            <input type="text" id="userListSearch" placeholder="Search by name or email..."
+                                class="search-input">
+                            <button class="btn btn-primary" onclick="showAddUserModal()">+ Add User</button>
+                        </div>
+                    </div>
+                    <div class="card mb-4" id="adminDashboardOverview" style="display: none; margin-bottom: 20px;">
+                        <!-- Quick stats here -->
+                    </div>
+                    <div id="usersContent">
+                        <!-- User table will be populated by JS -->
                     </div>
                 </div>
 
@@ -135,55 +208,112 @@
                 <!-- Courses Page -->
                 <div id="coursesPage" class="content-page">
                     <div class="page-header">
-                        <h1>My Courses</h1>
+                        <h1>Courses & Programs</h1>
+                        <div class="header-actions">
+                            <input type="text" id="courseListSearch" placeholder="Search courses..."
+                                class="search-input">
+                            <button id="addCourseBtn" class="btn btn-primary btn-sm admin-only">+ Add Course</button>
+                        </div>
                     </div>
-                    <div id="coursesContent">
-                        <!-- Will be populated by JS -->
-                    </div>
+                    <div id="coursesContent"></div>
                 </div>
 
                 <!-- Attendance Page -->
                 <div id="attendancePage" class="content-page">
                     <div class="page-header">
-                        <h1>Attendance</h1>
+                        <h1>Attendance Records</h1>
+                        <div class="header-actions">
+                            <button id="markAttendanceBtn" class="btn btn-primary btn-sm faculty-only">Mark
+                                Attendance</button>
+                        </div>
                     </div>
-                    <div id="attendanceContent" class="attendance-container">
-                        <!-- Will be populated by JS -->
-                    </div>
+                    <div id="attendanceContent" class="attendance-container"></div>
                 </div>
 
                 <!-- Results Page -->
                 <div id="resultsPage" class="content-page">
                     <div class="page-header">
-                        <h1>Test Results</h1>
+                        <h1>Academic Results</h1>
+                        <div class="header-actions">
+                            <button id="addResultBtn" class="btn btn-primary btn-sm faculty-only">+ Add Result</button>
+                        </div>
                     </div>
-                    <div id="resultsContent" class="results-container">
-                        <!-- Will be populated by JS -->
+                    <div id="resultsContent" class="results-container"></div>
+                </div>
+
+                <!-- Syllabi Page -->
+                <div id="syllabiPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Syllabi</h1>
+                        <div class="header-actions">
+                            <button id="addSyllabusBtn" class="btn btn-primary btn-sm admin-only">+ Add
+                                Syllabus</button>
+                        </div>
                     </div>
+                    <div id="syllabiContent"></div>
+                </div>
+
+                <!-- Notes Page -->
+                <div id="notesPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Study Notes</h1>
+                        <div class="header-actions">
+                            <input type="text" id="noteSearch" placeholder="Search notes..." class="search-input">
+                            <button id="addNoteBtn" class="btn btn-primary btn-sm faculty-only">+ Add Note</button>
+                        </div>
+                    </div>
+                    <div id="notesContent"></div>
+                </div>
+
+                <!-- Admissions Page -->
+                <div id="admissionsPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Admissions</h1>
+                        <div class="header-actions">
+                            <button id="applyAdmissionBtn" class="btn btn-primary btn-sm">+ New Admission</button>
+                        </div>
+                    </div>
+                    <div id="admissionsContent"></div>
                 </div>
 
                 <!-- Library Page -->
                 <div id="libraryPage" class="content-page">
                     <div class="page-header">
-                        <h1>Library</h1>
-                        <div class="search-bar">
+                        <h1>Library Management</h1>
+                        <div class="header-actions">
                             <input type="text" id="bookSearch" placeholder="Search books..." class="search-input">
-                            <button class="btn btn-primary btn-sm">Search</button>
+                            <button id="addBookBtn" class="btn btn-primary btn-sm librarian-only">+ Add Book</button>
                         </div>
                     </div>
-                    <div id="libraryContent">
-                        <!-- Will be populated by JS -->
-                    </div>
+                    <div id="libraryContent"></div>
                 </div>
 
                 <!-- Payments Page -->
                 <div id="paymentsPage" class="content-page">
                     <div class="page-header">
                         <h1>Payments & Fees</h1>
+                        <div class="header-actions">
+                            <button id="addPaymentBtn" class="btn btn-primary btn-sm accountant-only">+ Add
+                                Payment</button>
+                        </div>
                     </div>
-                    <div id="paymentsContent" class="payments-container">
-                        <!-- Will be populated by JS -->
+                    <div id="paymentsContent" class="payments-container"></div>
+                </div>
+
+                <!-- Quiz Page -->
+                <div id="quizPage" class="content-page">
+                    <div class="page-header">
+                        <h1>Quizzes & Assessments</h1>
+                        <div class="header-actions">
+                            <button id="addQuizBtn" class="btn btn-primary btn-sm faculty-only">+ Create Quiz</button>
+                        </div>
                     </div>
+                    <div id="quizContent"></div>
+                </div>
+
+                <!-- Gallery Page -->
+                <div id="galleryPage" class="content-page">
+                    <div id="galleryContent"></div>
                 </div>
             </div>
         </div>
@@ -198,18 +328,25 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Scripts -->
-    <script src="assets/js/config.js?v=2"></script>
-    <script src="assets/js/api.js?v=2"></script>
-    <script src="assets/js/auth.js?v=2"></script>
-    <script src="assets/js/ui.js?v=5"></script>
-    <script src="assets/js/dashboard.js?v=3"></script>
-    <script src="assets/js/profile.js?v=2"></script>
-    <script src="assets/js/courses.js?v=3"></script>
-    <script src="assets/js/attendance.js?v=3"></script>
-    <script src="assets/js/results.js?v=3"></script>
-    <script src="assets/js/library.js?v=4"></script>
-    <script src="assets/js/payments.js?v=2"></script>
-    <script src="assets/js/app.js?v=2"></script>
+    <script src="assets/js/config.js?v=11"></script>
+    <script src="assets/js/api.js?v=11"></script>
+    <script src="assets/js/auth.js?v=11"></script>
+    <script src="assets/js/admin-validation.js?v=11"></script>
+    <script src="assets/js/ui.js?v=11"></script>
+    <script src="assets/js/dashboard.js?v=11"></script>
+    <script src="assets/js/profile.js?v=11"></script>
+    <script src="assets/js/courses.js?v=11"></script>
+    <script src="assets/js/attendance.js?v=11"></script>
+    <script src="assets/js/results.js?v=11"></script>
+    <script src="assets/js/library.js?v=11"></script>
+    <script src="assets/js/payments.js?v=11"></script>
+    <script src="assets/js/quiz.js?v=11"></script>
+    <script src="assets/js/admissions.js?v=11"></script>
+    <script src="assets/js/syllabi.js?v=11"></script>
+    <script src="assets/js/notes.js?v=11"></script>
+    <script src="assets/js/gallery.js?v=11"></script>
+    <script src="assets/js/users.js?v=11"></script>
+    <script src="assets/js/app.js?v=11"></script>
 </body>
 
 </html>

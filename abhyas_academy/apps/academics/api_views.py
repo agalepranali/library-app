@@ -7,7 +7,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
-from .models import Course, Subject, Attendance, TestResult
+from django.utils import timezone
+from .models import Course, Subject, Attendance, TestResult, Syllabus, Note
 
 
 class CourseListAPIView(APIView):
@@ -22,9 +23,43 @@ class CourseListAPIView(APIView):
         )
         return Response(list(courses))
 
+    def post(self, request):
+        """POST /api/courses/ - create a new course (Admin only)"""
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role != 'admin' and not user.is_staff:
+            return Response({'error': 'Permission denied. Admin only.'}, status=status.HTTP_403_FORBIDDEN)
+
+        data = request.data
+        try:
+            course = Course.objects.create(
+                code=data.get('code'),
+                name=data.get('name'),
+                level=data.get('level', 'other'),
+                medium=data.get('medium', 'english'),
+                description=data.get('description', ''),
+                duration_months=data.get('duration_months', 12),
+                total_seats=data.get('total_seats', 0),
+                available_seats=data.get('total_seats', 0),
+                annual_fee=data.get('annual_fee', 0),
+                monthly_fee=data.get('monthly_fee'),
+                is_active=True
+            )
+            return Response({
+                'message': 'Course created successfully.',
+                'id': str(course.id),
+                'name': course.name
+            }, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
 
 class CourseDetailAPIView(APIView):
-    """GET /api/courses/<id>/ - course detail"""
+    """
+    GET    /api/courses/<id>/ - course detail
+    PATCH  /api/courses/<id>/ - update course (Admin only)
+    DELETE /api/courses/<id>/ - delete course (Admin only)
+    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request, course_id):
@@ -41,7 +76,36 @@ class CourseDetailAPIView(APIView):
             'available_seats': course.available_seats,
             'annual_fee': str(course.annual_fee),
             'monthly_fee': str(course.monthly_fee) if course.monthly_fee else None,
+            'is_active': course.is_active,
         })
+
+    def patch(self, request, course_id):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role != 'admin' and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        course = get_object_or_404(Course, id=course_id)
+        data = request.data
+
+        # Update fields if provided
+        fields = ['code', 'name', 'level', 'medium', 'description', 'duration_months', 'total_seats', 'annual_fee', 'is_active']
+        for field in fields:
+            if field in data:
+                setattr(course, field, data[field])
+        
+        course.save()
+        return Response({'message': 'Course updated successfully.', 'id': str(course.id)})
+
+    def delete(self, request, course_id):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role != 'admin' and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        course = get_object_or_404(Course, id=course_id)
+        course.delete()
+        return Response({'message': 'Course deleted successfully.'})
 
 
 class CourseSubjectsAPIView(APIView):
@@ -183,6 +247,188 @@ class ResultListAPIView(APIView):
             remarks=request.data.get('remarks', ''),
         )
         return Response({'message': 'Result saved.', 'id': str(result.id)})
+
+
+class SyllabusListAPIView(APIView):
+    """
+    GET  /api/academics/syllabi/ - list all syllabi
+    POST /api/academics/syllabi/ - create new syllabus (Admin only)
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        syllabi = Syllabus.objects.all().select_related('course')
+        data = []
+        for s in syllabi:
+            data.append({
+                'id': str(s.id),
+                'course_id': str(s.course.id),
+                'course_name': s.course.name,
+                'pdf_url': s.pdf_file.url if s.pdf_file else None,
+                'content': s.content,
+                'version': s.version,
+                'effective_from': s.effective_from,
+            })
+        return Response(data)
+
+    def post(self, request):
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin'):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        data = request.data
+        try:
+            course = get_object_or_404(Course, id=data.get('course_id'))
+            syllabus = Syllabus.objects.create(
+                course=course,
+                pdf_file=request.FILES.get('pdf_file'),
+                content=data.get('content', ''),
+                version=data.get('version', '1.0'),
+                effective_from=data.get('effective_from', timezone.now().date())
+            )
+            return Response({'message': 'Syllabus created.', 'id': str(syllabus.id)}, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class SyllabusDetailAPIView(APIView):
+    """
+    GET    /api/academics/syllabi/<id>/
+    PATCH  /api/academics/syllabi/<id>/ - update (Admin only)
+    DELETE /api/academics/syllabi/<id>/ - delete (Admin only)
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, syllabus_id):
+        s = get_object_or_404(Syllabus, id=syllabus_id)
+        return Response({
+            'id': str(s.id),
+            'course_id': str(s.course.id),
+            'course_name': s.course.name,
+            'pdf_url': s.pdf_file.url if s.pdf_file else None,
+            'content': s.content,
+            'version': s.version,
+            'effective_from': s.effective_from,
+        })
+
+    def patch(self, request, syllabus_id):
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin'):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        s = get_object_or_404(Syllabus, id=syllabus_id)
+        data = request.data
+        
+        if 'content' in data: s.content = data['content']
+        if 'version' in data: s.version = data['version']
+        if 'effective_from' in data: s.effective_from = data['effective_from']
+        if 'pdf_file' in request.FILES: s.pdf_file = request.FILES['pdf_file']
+        
+        s.save()
+        return Response({'message': 'Syllabus updated.'})
+
+    def delete(self, request, syllabus_id):
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin'):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        s = get_object_or_404(Syllabus, id=syllabus_id)
+        s.delete()
+        return Response({'message': 'Syllabus deleted.'})
+
+
+class NoteListAPIView(APIView):
+    """
+    GET  /api/academics/notes/ - list all notes
+    POST /api/academics/notes/ - create new note (Admin/Teacher)
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        notes = Note.objects.all().select_related('subject')
+        data = []
+        for n in notes:
+            data.append({
+                'id': str(n.id),
+                'subject_id': str(n.subject.id),
+                'subject_name': n.subject.name,
+                'title': n.title,
+                'content_type': n.content_type,
+                'file_url': n.file.url if n.file else None,
+                'external_link': n.external_link,
+                'is_published': n.is_published,
+            })
+        return Response(data)
+
+    def post(self, request):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role not in ('admin', 'teacher') and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        data = request.data
+        try:
+            subject = get_object_or_404(Subject, id=data.get('subject_id'))
+            note = Note.objects.create(
+                subject=subject,
+                title=data.get('title'),
+                content_type=data.get('content_type', 'pdf'),
+                description=data.get('description', ''),
+                file=request.FILES.get('file'),
+                external_link=data.get('external_link', ''),
+                uploaded_by=user,
+                is_published=data.get('is_published', 'true').lower() == 'true'
+            )
+            return Response({'message': 'Note created.', 'id': str(note.id)}, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class NoteDetailAPIView(APIView):
+    """
+    GET    /api/academics/notes/<id>/
+    PATCH  /api/academics/notes/<id>/ - update
+    DELETE /api/academics/notes/<id>/ - delete
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, note_id):
+        n = get_object_or_404(Note, id=note_id)
+        return Response({
+            'id': str(n.id),
+            'subject_id': str(n.subject.id),
+            'subject_name': n.subject.name,
+            'title': n.title,
+            'content_type': n.content_type,
+            'description': n.description,
+            'file_url': n.file.url if n.file else None,
+            'external_link': n.external_link,
+            'is_published': n.is_published,
+        })
+
+    def patch(self, request, note_id):
+        n = get_object_or_404(Note, id=note_id)
+        # Check permissions: Admin or owner (teacher)
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin' or n.uploaded_by == request.user):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+            
+        data = request.data
+        fields = ['title', 'content_type', 'description', 'external_link', 'is_published']
+        for f in fields:
+            if f in data:
+                val = data[f]
+                if f == 'is_published': val = val.lower() == 'true' if isinstance(val, str) else bool(val)
+                setattr(n, f, val)
+        
+        if 'file' in request.FILES: n.file = request.FILES['file']
+        
+        n.save()
+        return Response({'message': 'Note updated.'})
+
+    def delete(self, request, note_id):
+        n = get_object_or_404(Note, id=note_id)
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin' or n.uploaded_by == request.user):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        n.delete()
+        return Response({'message': 'Note deleted.'})
 
 
 class StudentResultsAPIView(APIView):

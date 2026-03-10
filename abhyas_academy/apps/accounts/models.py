@@ -19,6 +19,8 @@ class User(AbstractUser):
         ('teacher', 'Teacher'),
         ('parent', 'Parent'),
         ('admin', 'Administrator'),
+        ('accountant', 'Accountant'),
+        ('librarian', 'Librarian'),
     ]
     
     GENDER_CHOICES = [

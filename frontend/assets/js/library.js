@@ -42,6 +42,40 @@ async function initLibrary() {
         });
         html += '</div>';
 
+        // Admin Management Table
+        const user = Auth.getCurrentUser();
+        if (user.role === 'admin' || user.role === 'librarian') {
+            html += '<div class="mt-30"><h3>Manage Library Books</h3>';
+            const headers = ['Code', 'Title', 'Author', 'Available', 'Total'];
+            const rows = bookList.map(b => [
+                b.book_code,
+                `<strong>${b.title}</strong>`,
+                b.author,
+                b.available_copies,
+                b.total_copies
+            ]);
+            const actions = [
+                { type: 'edit', label: 'Edit', onClick: 'editBook' },
+                { type: 'delete', label: 'Delete', onClick: 'deleteBook' }
+            ];
+            html += createDataTable(headers, rows, actions);
+            html += '</div>';
+
+            // Store books globally for action handlers
+            window.allBooks = bookList;
+
+            // Add "Add Book" button if it doesn't exist in the header
+            const headerActions = document.querySelector('.header-actions');
+            if (headerActions && !document.getElementById('addBookBtn')) {
+                const addBtn = document.createElement('button');
+                addBtn.id = 'addBookBtn';
+                addBtn.className = 'btn btn-primary';
+                addBtn.innerHTML = 'Add New Book';
+                addBtn.onclick = showAddBookModal;
+                headerActions.appendChild(addBtn);
+            }
+        }
+
         libraryContent.innerHTML = html;
 
         // Attach search functionality
@@ -113,5 +147,102 @@ async function returnBook(bookId) {
     } catch (err) {
         error('Return book error:', err);
         showToast(err.message || 'Failed to return book', 'error');
+    }
+}
+async function showAddBookModal() {
+    const fields = [
+        { id: 'book_code', name: 'book_code', label: 'Book Code', required: true, placeholder: 'e.g. LIB-001' },
+        { id: 'title', name: 'title', label: 'Title', required: true },
+        { id: 'author', name: 'author', label: 'Author', required: true },
+        { id: 'publisher', name: 'publisher', label: 'Publisher' },
+        { id: 'isbn', name: 'isbn', label: 'ISBN' },
+        { id: 'publication_year', name: 'publication_year', label: 'Year', type: 'number' },
+        { id: 'total_copies', name: 'total_copies', label: 'Total Copies', type: 'number', value: 1 },
+        { id: 'language', name: 'language', label: 'Language', value: 'English' },
+        { id: 'pages', name: 'pages', label: 'Pages', type: 'number' },
+        { id: 'cost', name: 'cost', label: 'Cost', type: 'number', step: '0.01' },
+        { id: 'description', name: 'description', label: 'Description', type: 'textarea' }
+    ];
+
+    const formHtml = createForm(fields, 'Add Book', 'addBookForm');
+    showModal('Add New Book', formHtml);
+
+    const form = document.getElementById('addBookForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            API.showLoading();
+            await LibraryAPI.createBook(data);
+            showToast('Book added successfully', 'success');
+            closeModal();
+            initLibrary();
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            API.hideLoading();
+        }
+    });
+}
+
+async function editBook(index) {
+    const book = window.allBooks[index];
+    if (!book) return;
+
+    const fields = [
+        { id: 'book_code', name: 'book_code', label: 'Book Code', required: true, value: book.book_code },
+        { id: 'title', name: 'title', label: 'Title', required: true, value: book.title },
+        { id: 'author', name: 'author', label: 'Author', required: true, value: book.author },
+        { id: 'publisher', name: 'publisher', label: 'Publisher', value: book.publisher },
+        { id: 'isbn', name: 'isbn', label: 'ISBN', value: book.isbn },
+        { id: 'publication_year', name: 'publication_year', label: 'Year', type: 'number', value: book.publication_year },
+        { id: 'total_copies', name: 'total_copies', label: 'Total Copies', type: 'number', value: book.total_copies },
+        { id: 'language', name: 'language', label: 'Language', value: book.language },
+        { id: 'pages', name: 'pages', label: 'Pages', type: 'number', value: book.pages },
+        { id: 'cost', name: 'cost', label: 'Cost', type: 'number', step: '0.01', value: book.cost },
+        { id: 'description', name: 'description', label: 'Description', type: 'textarea', value: book.description }
+    ];
+
+    const formHtml = createForm(fields, 'Update Book', 'editBookForm');
+    showModal(`Edit Book: ${book.title}`, formHtml);
+
+    const form = document.getElementById('editBookForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            API.showLoading();
+            await LibraryAPI.updateBook(book.id, data);
+            showToast('Book updated successfully', 'success');
+            closeModal();
+            initLibrary();
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            API.hideLoading();
+        }
+    });
+}
+
+async function deleteBook(index) {
+    const book = window.allBooks[index];
+    if (!book) return;
+
+    const confirmed = await showConfirmDialog(`Are you sure you want to delete "${book.title}"?`);
+    if (!confirmed) return;
+
+    try {
+        API.showLoading();
+        await LibraryAPI.deleteBook(book.id);
+        showToast('Book deleted successfully', 'success');
+        initLibrary();
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        API.hideLoading();
     }
 }

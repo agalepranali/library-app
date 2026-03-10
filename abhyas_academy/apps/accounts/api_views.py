@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate
+from django.utils import timezone
 from .models import User
 
 
@@ -55,15 +56,19 @@ class LoginAPIView(APIView):
         # Get or create token
         token, _ = Token.objects.get_or_create(user=user)
 
+        user_role = getattr(user, 'role', 'student')
+        if (user.is_staff or user.is_superuser) and user_role == 'student':
+            user_role = 'admin'
+
         return Response({
             'token': token.key,
             'user': {
-                'id': user.id,
+                'id': str(user.id),
                 'username': user.username,
                 'email': user.email,
                 'first_name': user.first_name,
                 'last_name': user.last_name,
-                'role': getattr(user, 'role', 'student'),
+                'role': user_role,
                 'is_staff': user.is_staff,
             }
         })
@@ -125,7 +130,119 @@ class UserListAPIView(APIView):
     def get(self, request):
         if not request.user.is_staff and getattr(request.user, 'role', '') != 'admin':
             return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
-        users = User.objects.all().values(
-            'id', 'username', 'email', 'first_name', 'last_name', 'role', 'is_active'
-        )
-        return Response(list(users))
+        
+        users = User.objects.all().order_by('-date_joined')
+        data = []
+        for u in users:
+            data.append({
+                'id': str(u.id),
+                'username': u.username,
+                'email': u.email,
+                'first_name': u.first_name,
+                'last_name': u.last_name,
+                'role': u.role,
+                'is_active': u.is_active,
+                'date_joined': u.date_joined
+            })
+        return Response(data)
+
+    def post(self, request):
+        if not request.user.is_staff and getattr(request.user, 'role', '') != 'admin':
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        username = request.data.get('username')
+        email = request.data.get('email')
+        password = request.data.get('password')
+        role = request.data.get('role', 'student')
+        first_name = request.data.get('first_name', '')
+        last_name = request.data.get('last_name', '')
+        
+        if not username or not password:
+            return Response({'error': 'Username and password are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        if User.objects.filter(username=username).exists():
+            return Response({'error': 'Username already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                role=role,
+                first_name=first_name,
+                last_name=last_name
+            )
+            return Response({
+                'message': 'User created successfully.',
+                'user': {
+                    'id': str(user.id),
+                    'username': user.username,
+                    'email': user.email,
+                    'role': user.role
+                }
+            }, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class UserDetailAPIView(APIView):
+    """
+    PATCH /api/users/<user_id>/ - update user
+    DELETE /api/users/<user_id>/ - delete user
+    """
+    permission_classes = [IsAuthenticated]
+
+    def _is_admin(self, request):
+        return request.user.is_staff or getattr(request.user, 'role', '') == 'admin'
+
+    def patch(self, request, user_id):
+        if not self._is_admin(request):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        allowed_fields = ['first_name', 'last_name', 'email', 'role', 'is_active']
+        
+        # If frontend sends 'name', parse it into first and last name
+        if 'name' in request.data:
+            name_parts = request.data['name'].strip().split(' ', 1)
+            user.first_name = name_parts[0]
+            if len(name_parts) > 1:
+                user.last_name = name_parts[1]
+            else:
+                user.last_name = ''
+
+        for field in allowed_fields:
+            if field in request.data:
+                setattr(user, field, request.data[field])
+
+        user.save()
+        return Response({
+            'message': 'User updated successfully.',
+            'user': {
+                'id': user.id,
+                'email': user.email,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'role': user.role,
+                'is_active': user.is_active
+            }
+        })
+
+    def delete(self, request, user_id):
+        if not self._is_admin(request):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if user.id == request.user.id:
+            return Response({'error': 'Cannot delete your own account.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.delete()
+        return Response({'message': 'User deleted successfully.'})

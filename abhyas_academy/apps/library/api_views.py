@@ -13,7 +13,10 @@ from .models import LibraryBook, BookIssue
 
 
 class BookListAPIView(APIView):
-    """GET /api/library/books/?search=<query>&page=<n>"""
+    """
+    GET  /api/library/books/?search=<query>&page=<n>
+    POST /api/library/books/ - Create new book (Admin/Librarian)
+    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -40,9 +43,44 @@ class BookListAPIView(APIView):
             })
         return Response(data)
 
+    def post(self, request):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role not in ('admin', 'librarian') and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        data = request.data
+        try:
+            book = LibraryBook.objects.create(
+                book_code=data.get('book_code'),
+                title=data.get('title'),
+                author=data.get('author'),
+                publisher=data.get('publisher', ''),
+                isbn=data.get('isbn', ''),
+                publication_year=data.get('publication_year'),
+                total_copies=data.get('total_copies', 1),
+                available_copies=data.get('total_copies', 1),
+                language=data.get('language', 'English'),
+                description=data.get('description', ''),
+                pages=data.get('pages', 0),
+                cost=data.get('cost', 0.00),
+                is_active=True
+            )
+            return Response({
+                'message': 'Book added successfully.',
+                'id': str(book.id),
+                'title': book.title
+            }, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
 
 class BookDetailAPIView(APIView):
-    """GET /api/library/books/<id>/"""
+    """
+    GET    /api/library/books/<id>/
+    PATCH  /api/library/books/<id>/ - Update book (Admin/Librarian)
+    DELETE /api/library/books/<id>/ - Delete book (Admin/Librarian)
+    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request, book_id):
@@ -61,7 +99,36 @@ class BookDetailAPIView(APIView):
             'description': book.description,
             'pages': book.pages,
             'cost': str(book.cost),
+            'is_active': book.is_active,
         })
+
+    def patch(self, request, book_id):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role not in ('admin', 'librarian') and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        book = get_object_or_404(LibraryBook, id=book_id)
+        data = request.data
+
+        fields = ['book_code', 'title', 'author', 'publisher', 'isbn', 'publication_year', 
+                  'total_copies', 'language', 'description', 'pages', 'cost', 'is_active']
+        for field in fields:
+            if field in data:
+                setattr(book, field, data[field])
+        
+        book.save()
+        return Response({'message': 'Book updated successfully.', 'id': str(book.id)})
+
+    def delete(self, request, book_id):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role not in ('admin', 'librarian') and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        book = get_object_or_404(LibraryBook, id=book_id)
+        book.delete()
+        return Response({'message': 'Book deleted successfully.'})
 
 
 class BookIssueAPIView(APIView):

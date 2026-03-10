@@ -4,7 +4,7 @@ Admin configuration for Academics module - Extended
 
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Course, Subject, Faculty, Timetable, Attendance, TestResult, Notes, Syllabus, FeeStructure
+from .models import Course, Subject, Faculty, Timetable, Attendance, TestResult, Note, Syllabus, FeeStructure
 
 
 class SubjectInline(admin.TabularInline):
@@ -84,7 +84,7 @@ class TimetableAdmin(admin.ModelAdmin):
     list_display = ('course', 'subject', 'faculty', 'day', 'start_time', 'end_time', 'room_number')
     list_filter = ('course', 'day', 'subject')
     search_fields = ('course__name', 'subject__name')
-    readonly_fields = ('created_at',)
+    readonly_fields = ()
 
 
 @admin.register(Attendance)
@@ -158,8 +158,8 @@ class TestResultAdmin(admin.ModelAdmin):
     grade_badge.short_description = 'Grade'
 
 
-@admin.register(Notes)
-class NotesAdmin(admin.ModelAdmin):
+@admin.register(Note)
+class NoteAdmin(admin.ModelAdmin):
     list_display = ('title', 'subject', 'content_type', 'is_published', 'download_count', 'created_at')
     list_filter = ('content_type', 'is_published', 'subject', 'created_at')
     search_fields = ('title', 'description')

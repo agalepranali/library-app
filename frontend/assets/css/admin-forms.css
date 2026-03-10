@@ -1,0 +1,474 @@
+/* ============================================
+   ADMIN FORM VALIDATION STYLES
+   ============================================ */
+
+/* Form Input Error State */
+input.error,
+textarea.error,
+select.error {
+    border-color: var(--danger-color) !important;
+    background-color: rgba(239, 68, 68, 0.05) !important;
+}
+
+input.error:focus,
+textarea.error:focus,
+select.error:focus {
+    outline: none;
+    border-color: var(--danger-color) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Form Error Message */
+.form-error {
+    color: var(--danger-color);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 4px;
+    display: block;
+}
+
+.form-error::before {
+    content: "⚠ ";
+    margin-right: 4px;
+}
+
+/* Success State */
+input.success,
+textarea.success,
+select.success {
+    border-color: var(--success-color) !important;
+    background-color: rgba(16, 185, 129, 0.05) !important;
+}
+
+/* Validation Summary */
+.validation-summary {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--danger-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.validation-summary h4 {
+    color: var(--danger-color);
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.validation-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.validation-summary li {
+    color: var(--danger-color);
+    font-size: 13px;
+    padding: 4px 0;
+}
+
+.validation-summary li::before {
+    content: "• ";
+    margin-right: 8px;
+}
+
+/* Admin Modal Enhancements */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    background-color: var(--border-light);
+    color: var(--text-main);
+}
+
+/* Admin Form Groups */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+.form-group label .required {
+    color: var(--danger-color);
+    margin-left: 4px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+    background-color: var(--bg-card);
+    color: var(--text-main);
+}
+
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover {
+    border-color: var(--primary-color);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+/* Admin Action Buttons */
+.admin-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.admin-action-button.edit {
+    background-color: var(--info-color);
+    color: white;
+}
+
+.admin-action-button.edit:hover {
+    background-color: #0284c7;
+    transform: translateY(-2px);
+}
+
+.admin-action-button.delete {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.admin-action-button.delete:hover {
+    background-color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.admin-action-button.approve {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.admin-action-button.approve:hover {
+    background-color: #059669;
+    transform: translateY(-2px);
+}
+
+.admin-action-button.reject {
+    background-color: var(--warning-color);
+    color: white;
+}
+
+.admin-action-button.reject:hover {
+    background-color: #d97706;
+    transform: translateY(-2px);
+}
+
+.admin-action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Admin Table Enhancements */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.admin-table thead {
+    background-color: #f8f9fa;
+}
+
+.admin-table thead th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #2c3e50;
+    border-bottom: 2px solid var(--primary-color);
+    border-right: 1px solid var(--border-light);
+    vertical-align: middle;
+}
+
+.admin-table thead th:last-child {
+    border-right: none;
+}
+
+.admin-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+    color: var(--text-main);
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.admin-table tbody td:last-child {
+    border-right: none;
+}
+
+.admin-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #f0f7ff;
+}
+
+.admin-table tbody tr:nth-child(even) {
+    background-color: #fafbfc;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Admin Status Indicators */
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-indicator.active {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+}
+
+.status-indicator.inactive {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+}
+
+.status-indicator.pending {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+}
+
+.status-indicator.approved {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+}
+
+.status-indicator::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+/* Admin Field Groups */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.form-row .form-group {
+    margin-bottom: 0;
+}
+
+/* Admin Loading State */
+.admin-loading {
+    position: relative;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.admin-loading::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+}
+
+/* ============================================
+   ENHANCED MODAL FORMS WITH SCROLLING
+   ============================================ */
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.modal-form-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.modal-form-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-form-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-form-body::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.modal-form-body::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+    background-clip: content-box;
+}
+
+.modal-form-footer {
+    border-top: 1px solid var(--border-light);
+    padding-top: 16px;
+    flex-shrink: 0;
+}
+
+/* ============================================
+   TABLE WRAPPER WITH SCROLLING
+   ============================================ */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    background: white;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+    background-clip: content-box;
+}
+
+.table-wrapper table {
+    min-width: 100%;
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR UTILITIES
+   ============================================ */
+
+.scrollable-content {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.scrollable-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+    background-clip: content-box;
+}
+
+/* Responsive Admin Tables */
+@media (max-width: 768px) {
+    .admin-table {
+        font-size: 13px;
+    }
+
+    .admin-table thead th,
+    .admin-table tbody td {
+        padding: 8px 12px;
+    }
+
+    .admin-action-button {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}

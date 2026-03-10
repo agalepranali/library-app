@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from .models import Payment
+from django.utils import timezone
 import uuid
 
 
@@ -119,3 +120,30 @@ class PaymentVerifyAPIView(APIView):
         payment.save()
 
         return Response({'message': 'Payment verified.', 'status': 'completed'})
+
+
+class PaymentUpdateAPIView(APIView):
+    """
+    PATCH /api/payments/<id>/update/ - update payment (Admin only)
+    """
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, payment_id):
+        if not (request.user.is_staff or getattr(request.user, 'role', '') == 'admin'):
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        
+        payment = get_object_or_404(Payment, id=payment_id)
+        data = request.data
+        
+        if 'status' in data:
+            payment.status = data['status']
+            if data['status'] == 'completed' and not payment.completed_at:
+                payment.completed_at = timezone.now()
+        
+        if 'amount' in data: payment.amount = data['amount']
+        if 'description' in data: payment.description = data['description']
+        if 'payment_method' in data: payment.payment_method = data['payment_method']
+        if 'reference_id' in data: payment.reference_id = data['reference_id']
+        
+        payment.save()
+        return Response({'message': 'Payment updated successfully.'})

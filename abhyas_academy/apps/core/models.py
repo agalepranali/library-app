@@ -92,7 +92,9 @@ class Gallery(models.Model):
     display_order = models.IntegerField(default=0)
     
     class Meta:
-        db_table = 'gallery'
+        db_table = 'galleries'
+        verbose_name = 'Gallery'
+        verbose_name_plural = 'Galleries'
         ordering = ['category', '-upload_date']
     
     def __str__(self):

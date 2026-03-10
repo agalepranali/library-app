@@ -53,7 +53,7 @@ class APIService {
             // Parse response
             let responseData = null;
             const contentType = response.headers.get('content-type');
-            
+
             if (contentType && contentType.includes('application/json')) {
                 responseData = await response.json();
             } else {
@@ -62,8 +62,8 @@ class APIService {
 
             // Handle error responses
             if (!response.ok) {
-                const errorMessage = responseData?.detail || responseData?.message || 
-                                   responseData?.error || `Error: ${response.status}`;
+                const errorMessage = responseData?.detail || responseData?.message ||
+                    responseData?.error || `Error: ${response.status}`;
                 error(`API Error [${method} ${endpoint}]:`, errorMessage);
                 throw new Error(errorMessage);
             }
@@ -112,16 +112,35 @@ class APIService {
     }
 
     // Upload file
-    async uploadFile(endpoint, fileInput, additionalData = {}) {
+    async uploadFile(endpoint, input, additionalData = {}) {
         try {
             this.showLoading();
 
             const formData = new FormData();
-            formData.append('file', fileInput.files[0]);
+
+            // Handle different types of inputs (ID, element, or file)
+            let file;
+            if (typeof input === 'string') {
+                const el = document.getElementById(input);
+                file = el?.files?.[0];
+            } else if (input instanceof HTMLInputElement) {
+                file = input.files?.[0];
+            } else if (input instanceof File) {
+                file = input;
+            }
+
+            if (!file) throw new Error('No file selected');
+
+            // The backend expects 'image' for gallery, but generic 'file' for others.
+            // Let's use 'image' if it's a gallery endpoint or just allow overriding.
+            const fileKey = endpoint.includes('gallery') ? 'image' : 'file';
+            formData.append(fileKey, file);
 
             // Add additional data
             for (const [key, value] of Object.entries(additionalData)) {
-                formData.append(key, value);
+                if (value !== undefined && value !== null) {
+                    formData.append(key, value);
+                }
             }
 
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
@@ -166,10 +185,10 @@ const API = new APIService();
 // ============================================
 
 const AuthAPI = {
-    async login(email, password) {
+    async login(identifier, password) {
         try {
             const response = await API.post('/auth/login/', {
-                username: email,  // Django uses 'username' field
+                username: identifier,  // Django uses 'username' field to represent both
                 password: password,
             });
 
@@ -187,12 +206,13 @@ const AuthAPI = {
 
     async logout() {
         try {
-            await API.post('/auth/logout/', {});
+            const response = await API.post('/auth/logout/', {});
+            log('Logout API call successful', response);
+            return response;
         } catch (err) {
-            error('Logout error:', err);
-        } finally {
-            localStorage.removeItem(CONFIG.TOKEN_KEY);
-            localStorage.removeItem(CONFIG.USER_KEY);
+            // Log the error but don't throw - allow logout to continue
+            log('Logout API error (continuing with local logout):', err.message);
+            return { success: false, message: err.message };
         }
     },
 
@@ -210,8 +230,16 @@ const AuthAPI = {
 // ============================================
 
 const StudentAPI = {
+    async getAdmissions() {
+        return API.get('/admission/');
+    },
+
     async getAdmission() {
         return API.get('/admission/', false);
+    },
+
+    async applyAdmission(data) {
+        return API.post('/admission/', data);
     },
 
     async getAttendance() {
@@ -289,6 +317,18 @@ const LibraryAPI = {
     async getMyBooks() {
         return API.get('/library/my-books/');
     },
+
+    async createBook(data) {
+        return API.post('/library/books/', data);
+    },
+
+    async updateBook(bookId, data) {
+        return API.patch(`/library/books/${bookId}/`, data);
+    },
+
+    async deleteBook(bookId) {
+        return API.delete(`/library/books/${bookId}/`);
+    },
 };
 
 // ============================================
@@ -311,6 +351,10 @@ const PaymentAPI = {
     async verifyPayment(data) {
         return API.post('/payments/verify/', data);
     },
+
+    async updatePayment(paymentId, data) {
+        return API.patch(`/payments/${paymentId}/update/`, data);
+    },
 };
 
 // ============================================
@@ -331,9 +375,9 @@ const AdminAPI = {
     },
 
     async rejectAdmission(admissionId, reason) {
-        return API.patch(`/admission/${admissionId}/`, { 
+        return API.patch(`/admission/${admissionId}/`, {
             status: 'rejected',
-            rejection_reason: reason 
+            rejection_reason: reason
         });
     },
 
@@ -344,4 +388,100 @@ const AdminAPI = {
     async getUsers() {
         return API.get('/users/');
     },
+
+    async createUser(data) {
+        return API.post('/users/', data);
+    },
+
+    async updateUser(userId, data) {
+        return API.patch(`/users/${userId}/`, data);
+    },
+
+    async deleteUser(userId) {
+        return API.delete(`/users/${userId}/`);
+    },
+
+    async createCourse(data) {
+        return API.post('/courses/', data);
+    },
+
+    async updateCourse(courseId, data) {
+        return API.patch(`/courses/${courseId}/`, data);
+    },
+
+    async deleteCourse(courseId) {
+        return API.delete(`/courses/${courseId}/`);
+    },
+};
+
+// ============================================
+// ACADEMIC EXTRAS API
+// ============================================
+
+const AcademicAPI = {
+    async getSyllabi() {
+        return API.get('/academics/syllabi/');
+    },
+
+    async createSyllabus(formData) {
+        return API.uploadFile('/academics/syllabi/', formData);
+    },
+
+    async updateSyllabus(syllabusId, formData) {
+        return API.uploadFile(`/academics/syllabi/${syllabusId}/`, formData, 'PATCH');
+    },
+
+    async deleteSyllabus(syllabusId) {
+        return API.delete(`/academics/syllabi/${syllabusId}/`);
+    },
+
+    async getNotes() {
+        return API.get('/academics/notes/');
+    },
+
+    async createNote(formData) {
+        return API.uploadFile('/academics/notes/', formData);
+    },
+
+    async updateNote(noteId, formData) {
+        return API.uploadFile(`/academics/notes/${noteId}/`, formData, 'PATCH');
+    },
+
+    async deleteNote(noteId) {
+        return API.delete(`/academics/notes/${noteId}/`);
+    },
+};
+
+const QuizAPI = {
+    async getQuizzes() {
+        return API.get('/quiz/');
+    },
+
+    async getQuizDetail(id) {
+        return API.get(`/quiz/${id}/`);
+    },
+
+    async createQuiz(data) {
+        return API.post('/quiz/', data);
+    },
+
+    async updateQuiz(quizId, data) {
+        return API.patch(`/quiz/${quizId}/`, data);
+    },
+
+    async deleteQuiz(quizId) {
+        return API.delete(`/quiz/${quizId}/`);
+    },
+};
+
+const GalleryAPI = {
+    async getGalleries() {
+        return API.get('/gallery/');
+    },
+    async uploadImage(fileInputOrEl, additionalData) {
+        return API.uploadFile('/gallery/', fileInputOrEl, additionalData);
+    },
+    async deleteImage(itemId) {
+        return API.delete(`/gallery/${itemId}/`);
+    }
 };

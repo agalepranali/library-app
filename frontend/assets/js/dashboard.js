@@ -41,7 +41,7 @@ async function loadStudentDashboard() {
     const dashboardContent = document.getElementById('dashboardContent');
     const subtitle = document.getElementById('dashboardSubtitle');
 
-    subtitle.textContent = `Welcome, ${user.first_name}!`;
+    subtitle.textContent = `Welcome back, ${user.first_name}!`;
 
     try {
         // Fetch data
@@ -52,27 +52,32 @@ async function loadStudentDashboard() {
             StudentAPI.getResults().catch(() => []),
         ]);
 
-        let html = '<div class="dashboard-grid">';
+        let html = '';
 
-        // Admission Status Card
+        // Overview Stats Grid
+        html += '<div class="dashboard-grid">';
+
         if (admission) {
             html += createStatCard('Admission Status',
-                getStatusBadge(admission.status),
+                getStatusBadge(admission.status || 'pending'),
                 'success'
             );
             html += createStatCard('Student ID',
                 admission.admission_student_id || 'N/A',
                 'primary'
             );
+        } else {
+            html += createStatCard('Admission Status',
+                getStatusBadge('pending'),
+                'info'
+            );
         }
 
-        // Enrolled Courses
         html += createStatCard('Enrolled Courses',
             courses.length || 0,
             'primary'
         );
 
-        // Attendance
         if (attendance && attendance.percentage) {
             const attendancePercent = parseFloat(attendance.percentage);
             const type = attendancePercent >= 75 ? 'success' : 'danger';
@@ -82,33 +87,35 @@ async function loadStudentDashboard() {
             );
         }
 
-        // Results Count
         html += createStatCard('Test Results',
             results.length || 0,
-            'primary'
+            'info'
         );
 
         html += '</div>';
 
-        // Recent Results
+        // Recent Results Section
         if (results && results.length > 0) {
-            html += '<h3>Recent Test Results</h3>';
-            html += createTable(
-                ['Subject', 'Marks', 'Grade', 'Date'],
-                results.slice(0, 5).map(r => [
-                    r.subject, // changed from r.subject_name
-                    `${r.obtained_marks}/${r.total_marks}`,
-                    `<span style="color: ${getGradeColor(r.grade)}; font-weight: bold;">${r.grade}</span>`,
-                    formatDate(r.test_date)
-                ])
+            html += '<h3 class="section-title mt-4 mb-3">Recent Test Results</h3>';
+            html += createCard(
+                null,
+                createTable(
+                    ['Subject', 'Marks', 'Grade', 'Date'],
+                    results.slice(0, 5).map(r => [
+                        escapeHtml(r.subject),
+                        `${r.obtained_marks}/${r.total_marks}`,
+                        `<span style="color: ${getGradeColor(r.grade)}; font-weight: bold;">${r.grade}</span>`,
+                        formatDate(r.test_date)
+                    ])
+                )
             );
         }
 
-        // Top Courses
+        // My Courses Section
         if (courses && courses.length > 0) {
-            html += '<h3>My Courses</h3>';
-            html += '<div class="courses-grid">';
-            courses.slice(0, 3).forEach(course => {
+            html += '<h3 class="section-title mt-4 mb-3">My Courses</h3>';
+            html += '<div class="dashboard-grid">';
+            courses.slice(0, 6).forEach(course => {
                 html += createCourseCard(course);
             });
             html += '</div>';
@@ -147,31 +154,42 @@ async function loadTeacherDashboard() {
 
         html += createStatCard('Total Courses', courses.length || 0, 'primary');
         html += createStatCard('Total Students', students.length || 0, 'success');
-        html += createStatCard('Pending Attendance', 'Mark Attendance', 'warning');
-        html += createStatCard('Grade Submissions', 'Submit Grades', 'info');
+        html += createStatCard('Active Classes', Math.min(courses.length, students.length) || 0, 'info');
+        html += createStatCard('Resources', 'Ready', 'success');
 
         html += '</div>';
 
-        // Quick Links
-        html += `
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px;">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Quick Actions</h3>
-                    </div>
-                    <div class="card-body">
-                        <button class="btn btn-primary btn-block" onclick="navigateToPage('attendance')">Mark Attendance</button>
-                        <button class="btn btn-primary btn-block" style="margin-top: 10px;" onclick="navigateToPage('results')">Submit Results</button>
-                    </div>
-                </div>
+        // Quick Actions
+        html += '<h3 class="section-title mt-4 mb-3">Quick Actions</h3>';
+        html += createCard(
+            null,
+            `
+            <div class="admin-links-grid">
+                <button class="admin-link-card" onclick="navigateToPage('attendance'); return false;">
+                    <span class="icon">📋</span>
+                    <span>Mark Attendance</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('results'); return false;">
+                    <span class="icon">📊</span>
+                    <span>Submit Results</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('courses'); return false;">
+                    <span class="icon">📚</span>
+                    <span>Manage Courses</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('notes'); return false;">
+                    <span class="icon">📝</span>
+                    <span>Upload Notes</span>
+                </button>
             </div>
-        `;
+            `
+        );
 
         dashboardContent.innerHTML = html;
 
     } catch (err) {
         error('Teacher dashboard error:', err);
-        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error', err.message);
+        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error Loading Dashboard', err.message);
     }
 }
 
@@ -187,34 +205,77 @@ async function loadParentDashboard() {
     subtitle.textContent = `Welcome, ${user.first_name}!`;
 
     try {
+        // Fetch data
+        const [attendance, results] = await Promise.all([
+            StudentAPI.getAttendance().catch(() => null),
+            StudentAPI.getResults().catch(() => []),
+        ]);
+
         let html = '<div class="dashboard-grid">';
 
-        html += createStatCard('Children Enrolled', '1', 'primary');
-        html += createStatCard('Average Attendance', '95%', 'success');
+        html += createStatCard('Children Enrolled', 1, 'primary');
+
+        if (attendance && attendance.percentage) {
+            const attendancePercent = parseFloat(attendance.percentage);
+            const type = attendancePercent >= 75 ? 'success' : 'danger';
+            html += createStatCard('Average Attendance', formatPercentage(attendancePercent), type);
+        } else {
+            html += createStatCard('Average Attendance', 'N/A', 'info');
+        }
+
         html += createStatCard('Pending Fees', '₹ 0', 'success');
-        html += createStatCard('Recent Grade', 'A', 'primary');
+        html += createStatCard('Recent Grade', results.length > 0 ? results[0].grade : 'N/A', 'primary');
 
         html += '</div>';
 
-        html += `
-            <div style="margin-top: 30px;">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Child's Performance</h3>
-                    </div>
-                    <div class="card-body">
-                        <p>View your child's academic progress and attendance records.</p>
-                        <button class="btn btn-primary" onclick="navigateToPage('results')">View Results</button>
-                    </div>
-                </div>
+        // Child's Performance
+        if (results && results.length > 0) {
+            html += '<h3 class="section-title mt-4 mb-3">Child\'s Academic Performance</h3>';
+            html += createCard(
+                null,
+                createTable(
+                    ['Subject', 'Marks', 'Grade', 'Date'],
+                    results.slice(0, 5).map(r => [
+                        escapeHtml(r.subject),
+                        `${r.obtained_marks}/${r.total_marks}`,
+                        `<span style="color: ${getGradeColor(r.grade)}; font-weight: bold;">${r.grade}</span>`,
+                        formatDate(r.test_date)
+                    ])
+                )
+            );
+        }
+
+        // Quick Actions
+        html += '<h3 class="section-title mt-4 mb-3">Quick Access</h3>';
+        html += createCard(
+            null,
+            `
+            <div class="admin-links-grid">
+                <button class="admin-link-card" onclick="navigateToPage('results'); return false;">
+                    <span class="icon">📊</span>
+                    <span>View Results</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('attendance'); return false;">
+                    <span class="icon">📋</span>
+                    <span>Check Attendance</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('payments'); return false;">
+                    <span class="icon">💳</span>
+                    <span>Payments</span>
+                </button>
+                <button class="admin-link-card" onclick="navigateToPage('profile'); return false;">
+                    <span class="icon">👤</span>
+                    <span>Profile</span>
+                </button>
             </div>
-        `;
+            `
+        );
 
         dashboardContent.innerHTML = html;
 
     } catch (err) {
         error('Parent dashboard error:', err);
-        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error', err.message);
+        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error Loading Dashboard', err.message);
     }
 }
 
@@ -230,36 +291,106 @@ async function loadAdminDashboard() {
     subtitle.textContent = `Administrator Panel`;
 
     try {
-        let html = '<div class="dashboard-grid">';
+        // Fetch real data
+        log('Fetching admin stats...');
+        const [students, admissions, payments, courses] = await Promise.all([
+            AdminAPI.getStudents().then(res => { log('Students fetched:', res.length); return res; }).catch(err => { error('Students fetch failed:', err); return []; }),
+            AdminAPI.getAdmissions().then(res => { log('Admissions fetched:', res.length); return res; }).catch(err => { error('Admissions fetch failed:', err); return []; }),
+            AdminAPI.getPayments().then(res => { log('Payments fetched:', res.length); return res; }).catch(err => { error('Payments fetch failed:', err); return []; }),
+            TeacherAPI.getCourses().then(res => { log('Courses fetched:', res.length); return res; }).catch(err => { error('Courses fetch failed:', err); return []; }),
+        ]);
 
-        html += createStatCard('Total Students', '0', 'primary');
-        html += createStatCard('Pending Admissions', '0', 'warning');
-        html += createStatCard('Pending Payments', '₹ 0', 'danger');
-        html += createStatCard('Active Courses', '0', 'success');
+        log('Calculating dashboard totals...');
+
+        const pendingAdmissionsCount = admissions.filter(a => a.status === 'pending').length;
+        const pendingPaymentsAmount = payments
+            .filter(p => p.status === 'pending')
+            .reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+
+        let html = '';
+
+        // Key Metrics Grid
+        html += '<div class="dashboard-grid">';
+        html += createStatCard('Total Students', students.length || 0, 'primary');
+        html += createStatCard('Pending Admissions', pendingAdmissionsCount, 'warning');
+        html += createStatCard('Pending Payments', formatCurrency(pendingPaymentsAmount), 'danger');
+        html += createStatCard('Active Courses', courses.length || 0, 'success');
+        html += '</div>';
+
+        // Recent Activity Header
+        html += '<h3 class="section-title mt-4 mb-3">Recent Activity</h3>';
+
+        // Recent Admissions & Payments Grid
+        html += '<div class="activity-grid">';
+
+        // Recent Admissions
+        html += createCard(
+            null,
+            admissions.length > 0 ? createTable(
+                ['Name', 'Course', 'Status', 'Date'],
+                admissions.slice(0, 5).map(a => [
+                    escapeHtml(formatName(a.first_name || '', a.last_name || '')),
+                    escapeHtml(a.course_name || 'N/A'),
+                    getStatusBadge(a.status),
+                    formatDate(a.created_at || new Date())
+                ])
+            ) : '<div style="padding: 32px; text-align: center; color: var(--text-muted);">No recent admissions found.</div>'
+        );
+
+        // Recent Payments
+        html += createCard(
+            null,
+            payments.length > 0 ? createTable(
+                ['Student', 'Amount', 'Status', 'Date'],
+                payments.slice(0, 5).map(p => [
+                    escapeHtml(p.student || 'Student'),
+                    formatCurrency(p.amount),
+                    getStatusBadge(p.status),
+                    formatDate(p.created_at || new Date())
+                ])
+            ) : '<div style="padding: 32px; text-align: center; color: var(--text-muted);">No recent payments found.</div>'
+        );
 
         html += '</div>';
 
-        html += `
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px;">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Admin Functions</h3>
-                    </div>
-                    <div class="card-body">
-                        <ul style="list-style: none;">
-                            <li><a href="#" onclick="navigateToPage('students'); return false;">Manage Students</a></li>
-                            <li><a href="#" onclick="navigateToPage('courses'); return false;">Manage Courses</a></li>
-                            <li><a href="#" onclick="navigateToPage('payments'); return false;">View Payments</a></li>
-                        </ul>
-                    </div>
-                </div>
+        // Admin Functions
+        html += '<h3 class="section-title mt-4 mb-3">Quick Navigation</h3>';
+        html += createCard(
+            null,
+            `
+            <div class="admin-links-grid">
+                <a href="#" class="admin-link-card" onclick="navigateToPage('users'); return false;">
+                    <span class="icon">👥</span>
+                    <span>Manage Users</span>
+                </a>
+                <a href="#" class="admin-link-card" onclick="navigateToPage('courses'); return false;">
+                    <span class="icon">📚</span>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="#" class="admin-link-card" onclick="navigateToPage('admissions'); return false;">
+                    <span class="icon">🎓</span>
+                    <span>Process Admissions</span>
+                </a>
+                <a href="#" class="admin-link-card" onclick="navigateToPage('payments'); return false;">
+                    <span class="icon">💳</span>
+                    <span>Track Payments</span>
+                </a>
+                <a href="#" class="admin-link-card" onclick="navigateToPage('attendance'); return false;">
+                    <span class="icon">📋</span>
+                    <span>Manage Attendance</span>
+                </a>
+                <a href="#" class="admin-link-card" onclick="navigateToPage('results'); return false;">
+                    <span class="icon">📊</span>
+                    <span>View Results</span>
+                </a>
             </div>
-        `;
+            `
+        );
 
         dashboardContent.innerHTML = html;
 
     } catch (err) {
         error('Admin dashboard error:', err);
-        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error', err.message);
+        dashboardContent.innerHTML = createEmptyState('⚠️', 'Error Loading Dashboard', err.message);
     }
 }

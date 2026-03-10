@@ -3,7 +3,7 @@ Admin configuration for Academics module
 """
 
 from django.contrib import admin
-from .models import Course, Subject, Faculty, Timetable, Attendance, TestResult, Notes, Syllabus, FeeStructure
+from .models import Course, Subject, Faculty, Timetable, Attendance, TestResult, Note, Syllabus, FeeStructure
 
 
 @admin.register(Course)
@@ -65,8 +65,8 @@ class TestResultAdmin(admin.ModelAdmin):
     readonly_fields = ('percentage', 'grade', 'created_at', 'updated_at')
 
 
-@admin.register(Notes)
-class NotesAdmin(admin.ModelAdmin):
+@admin.register(Note)
+class NoteAdmin(admin.ModelAdmin):
     list_display = ('title', 'subject', 'content_type', 'is_published', 'download_count', 'created_at')
     list_filter = ('content_type', 'is_published', 'subject', 'created_at')
     search_fields = ('title', 'description')

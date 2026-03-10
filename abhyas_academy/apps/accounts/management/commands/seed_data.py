@@ -34,6 +34,7 @@ class Command(BaseCommand):
         self.create_attendance()
         self.create_results()
         self.create_payments()
+        self.create_quizzes()
         self.stdout.write(self.style.SUCCESS("\n✅  All dummy data created successfully!\n"))
         self.stdout.write(self.style.WARNING("Test accounts:"))
         self.stdout.write("  Student : student1 / Test@1234")
@@ -57,6 +58,8 @@ class Command(BaseCommand):
         LibraryBook.objects.filter(vendor="SEED").delete()
         User.objects.filter(username__startswith="student").delete()
         User.objects.filter(username__startswith="teacher").delete()
+        from apps.quiz.models import Quiz
+        Quiz.objects.all().delete()
         self.stdout.write(self.style.WARNING("  Old seed data cleared."))
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -301,3 +304,52 @@ class Command(BaseCommand):
                 count += 1
 
         self.stdout.write(f"  {count} payment records created.")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    def create_quizzes(self):
+        from apps.quiz.models import Quiz, Question
+        from apps.academics.models import Subject
+
+        self.stdout.write("Creating quizzes …")
+        count = 0
+        q_count = 0
+        
+        subjects = list(Subject.objects.all()[:3])
+        for subj in subjects:
+            quiz, created = Quiz.objects.get_or_create(
+                title=f"General {subj.name} Quiz",
+                subject=subj,
+                defaults={
+                    "total_questions": 5,
+                    "total_marks": 50,
+                    "passing_marks": 20,
+                    "duration_minutes": 30,
+                    "quiz_type": "practice",
+                    "difficulty_level": "medium",
+                    "is_published": True,
+                    "start_date": timezone.now(),
+                    "end_date": timezone.now() + timedelta(days=365),
+                    "created_by": random.choice(self.teachers)
+                }
+            )
+            if created:
+                quiz.courses.set([subj.course])
+                count += 1
+                
+                # Create some questions
+                for i in range(1, 6):
+                    Question.objects.create(
+                        quiz=quiz,
+                        text=f"Sample Question {i} for {subj.name}?",
+                        question_type="mcq",
+                        marks=10,
+                        option1="Option A",
+                        option2="Option B",
+                        option3="Option C",
+                        option4="Option D",
+                        correct_option=random.randint(1, 4),
+                        explanation=f"Explanation for question {i}"
+                    )
+                    q_count += 1
+
+        self.stdout.write(f"  {count} quizzes and {q_count} questions created.")

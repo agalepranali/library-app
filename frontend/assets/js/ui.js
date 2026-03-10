@@ -39,37 +39,60 @@ function escapeHtml(text) {
 
 // Format date
 function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-IN', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'N/A';
+        return date.toLocaleDateString('en-IN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    } catch (e) {
+        return 'N/A';
+    }
 }
 
 // Format time
 function formatTime(timeString) {
-    const [hours, minutes] = timeString.split(':');
-    return `${parseInt(hours) % 12 || 12}:${minutes} ${parseInt(hours) >= 12 ? 'PM' : 'AM'}`;
+    if (!timeString) return 'N/A';
+    try {
+        const [hours, minutes] = timeString.split(':');
+        const h = parseInt(hours) || 0;
+        const m = minutes || '00';
+        return `${h % 12 || 12}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+    } catch (e) {
+        return 'N/A';
+    }
 }
 
 // Format display name
 function formatName(firstName, lastName) {
-    return `${firstName} ${lastName}`.trim();
+    const first = firstName ? String(firstName).trim() : '';
+    const last = lastName ? String(lastName).trim() : '';
+    return (first + ' ' + last).trim() || 'Unknown';
 }
 
 // Format currency
 function formatCurrency(amount) {
-    return new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR'
-    }).format(amount);
+    if (!amount && amount !== 0) return '₹ 0';
+    try {
+        const num = parseFloat(amount);
+        return isNaN(num) ? '₹ 0' : new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR'
+        }).format(num);
+    } catch (e) {
+        return '₹ 0';
+    }
 }
 
 // Get status badge HTML
 function getStatusBadge(status) {
     const badges = {
         'active': { class: 'badge-success', text: 'Active' },
+        'inactive': { class: 'badge-danger', text: 'Inactive' },
+        'suspended': { class: 'badge-warning', text: 'Suspended' },
         'pending': { class: 'badge-warning', text: 'Pending' },
         'approved': { class: 'badge-success', text: 'Approved' },
         'rejected': { class: 'badge-danger', text: 'Rejected' },
@@ -81,7 +104,13 @@ function getStatusBadge(status) {
         'returned': { class: 'badge-success', text: 'Returned' },
     };
 
-    const badge = badges[status.toLowerCase()] || { class: 'badge-info', text: status };
+    // Handle null/undefined status
+    if (!status) {
+        return `<span class="badge badge-info">Unknown</span>`;
+    }
+    
+    const statusLower = String(status).toLowerCase();
+    const badge = badges[statusLower] || { class: 'badge-info', text: String(status) };
     return `<span class="badge ${badge.class}">${badge.text}</span>`;
 }
 
@@ -95,14 +124,14 @@ function getGradeColor(grade) {
         'D': '#f97316',
         'F': '#dc2626'
     };
-    return colors[grade] || '#64748b';
+    return colors[String(grade).toUpperCase()] || '#64748b';
 }
 
 // Create card HTML
 function createCard(title, content, footer = '') {
     return `
         <div class="card">
-            ${title ? `<div class="card-header"><h3>${escapeHtml(title)}</h3></div>` : ''}
+            ${title ? `<div class="card-header"><h3>${escapeHtml(String(title))}</h3></div>` : ''}
             <div class="card-body">
                 ${content}
             </div>
@@ -115,8 +144,8 @@ function createCard(title, content, footer = '') {
 function createStatCard(label, value, type = 'primary') {
     return `
         <div class="stat-card ${type}">
-            <div class="stat-label">${escapeHtml(label)}</div>
-            <div class="stat-value">${value}</div>
+            <div class="stat-label">${escapeHtml(String(label))}</div>
+            <div class="stat-value">${value || 'N/A'}</div>
         </div>
     `;
 }
@@ -126,19 +155,24 @@ function createCourseCard(course) {
     return `
         <div class="course-card" data-course-id="${course.id}">
             <div class="course-header">
-                <div class="course-title">${escapeHtml(course.name)}</div>
-                <div class="course-code">${escapeHtml(course.code)}</div>
+                <div class="header-main">
+                    <div class="course-title">${escapeHtml(course.name)}</div>
+                    <div class="course-code">${escapeHtml(course.code)}</div>
+                </div>
+                <div class="course-badge">${escapeHtml(course.level)}</div>
             </div>
             <div class="course-body">
-                <div class="course-info">
-                    <strong>Level:</strong> ${escapeHtml(course.level)}
+                <div class="course-details">
+                    <div class="info-item">
+                        <span class="label">Annual Fee:</span>
+                        <span class="value">${formatCurrency(course.annual_fee)}</span>
+                    </div>
                 </div>
-                <div class="course-info">
-                    <strong>Fee:</strong> ${formatCurrency(course.annual_fee)}
+                <div class="course-actions">
+                    <button class="btn btn-primary btn-block" onclick="viewCourseDetail('${course.id}')">
+                        View Details
+                    </button>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="viewCourseDetail('${course.id}')">
-                    View Details
-                </button>
             </div>
         </div>
     `;
@@ -149,19 +183,24 @@ function createBookCard(book) {
     return `
         <div class="book-card" data-book-id="${book.id}">
             <div class="book-cover">
-                📖
+                <span class="book-icon">📖</span>
             </div>
             <div class="book-body">
-                <div class="book-title">${escapeHtml(book.title)}</div>
-                <div class="book-info">
-                    <strong>Author:</strong> ${escapeHtml(book.author)}
+                <div class="book-header">
+                    <div class="book-title">${escapeHtml(book.title)}</div>
+                    <div class="book-author">by ${escapeHtml(book.author)}</div>
                 </div>
-                <div class="book-info">
-                    <strong>Available:</strong> ${book.available_copies}
+                <div class="book-meta">
+                    <div class="info-item">
+                        <span class="label">Available:</span>
+                        <span class="value ${book.available_copies > 0 ? 'text-success' : 'text-danger'}">${book.available_copies} copies</span>
+                    </div>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="issueBook('${book.id}')">
-                    Issue Book
-                </button>
+                <div class="book-actions">
+                    <button class="btn btn-primary btn-block" onclick="issueBook('${book.id}')" ${book.available_copies === 0 ? 'disabled' : ''}>
+                        ${book.available_copies > 0 ? 'Issue Book' : 'Out of Stock'}
+                    </button>
+                </div>
             </div>
         </div>
     `;
@@ -215,7 +254,9 @@ function createTableRow(data) {
 
 // Format percentage
 function formatPercentage(value) {
-    return `${parseFloat(value).toFixed(1)}%`;
+    if (!value && value !== 0) return 'N/A';
+    const num = parseFloat(value);
+    return isNaN(num) ? 'N/A' : `${num.toFixed(1)}%`;
 }
 
 // Format attendance status
@@ -257,26 +298,88 @@ function getRoleDisplayText(role) {
     return roles[role] || role;
 }
 
-// Create table HTML
-function createTable(headers, rows) {
-    let html = '<table class="table"><thead><tr>';
+// Create advanced table HTML with actions
+function createDataTable(headers, data, actions = []) {
+    let html = `
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>`;
 
     headers.forEach(h => {
         html += `<th>${escapeHtml(h)}</th>`;
     });
 
-    html += '</tr></thead><tbody>';
+    if (actions.length > 0) {
+        html += `<th class="text-right">Actions</th>`;
+    }
 
-    rows.forEach(row => {
-        html += '<tr>';
-        row.forEach(cell => {
-            html += `<td>${cell !== null && cell !== void 0 ? cell : ''}</td>`;
+    html += `</tr></thead><tbody>`;
+
+    if (data.length === 0) {
+        html += `<tr><td colspan="${headers.length + (actions.length > 0 ? 1 : 0)}" class="text-center py-4">No records found.</td></tr>`;
+    } else {
+        data.forEach((row, index) => {
+            html += `<tr>`;
+            row.forEach(cell => {
+                html += `<td>${cell !== null && cell !== void 0 ? cell : ''}</td>`;
+            });
+
+            if (actions.length > 0) {
+                html += `<td class="text-right"><div class="btn-group">`;
+                actions.forEach(action => {
+                    const btnClass = action.type === 'delete' ? 'btn-danger' :
+                        action.type === 'edit' ? 'btn-primary' : 'btn-secondary';
+                    const icon = action.type === 'delete' ? '🗑️' :
+                        action.type === 'edit' ? '✏️' : '👁️';
+
+                    html += `<button class="btn ${btnClass} btn-xs" title="${action.label}" 
+                             onclick="${action.onClick}(${index})">${icon}</button>`;
+                });
+                html += `</div></td>`;
+            }
+            html += `</tr>`;
         });
-        html += '</tr>';
-    });
+    }
 
-    html += '</tbody></table>';
+    html += `</tbody></table></div>`;
     return html;
+}
+
+// Show Reusable Modal
+function showModal(title, content, footer = '') {
+    // Check if modal container exists, if not create it
+    let modal = document.getElementById('appModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'appModal';
+        modal.className = 'modal';
+        document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>${escapeHtml(title)}</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                ${content}
+            </div>
+            ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+        </div>
+    `;
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    const modal = document.getElementById('appModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
 }
 
 // Debounce function for search
@@ -290,6 +393,91 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
+}
+
+// Create reusable form HTML
+function createForm(fields, submitLabel = 'Submit', id = 'dynamicForm') {
+    let html = `<form id="${id}" class="dynamic-form">`;
+
+    fields.forEach(field => {
+        const required = field.required ? 'required' : '';
+        const placeholder = field.placeholder || '';
+        const value = field.value !== undefined ? field.value : '';
+        const helpText = field.helpText ? `<small class="form-help">${field.helpText}</small>` : '';
+        const hiddenClass = field.conditional ? 'conditional-field hidden' : '';
+        const dataAttr = field.conditional ? `data-condition-field="${field.conditional.field}" data-condition-value="${field.conditional.value}"` : '';
+
+        html += `<div class="form-group ${hiddenClass}" ${dataAttr}>`;
+        if (field.type !== 'hidden') {
+            html += `<label for="${field.id}">${escapeHtml(field.label)} ${field.required ? '<span class="required">*</span>' : ''}</label>`;
+        }
+
+        switch (field.type) {
+            case 'select':
+                html += `<select id="${field.id}" name="${field.name}" ${required} class="form-control" onchange="handleFormConditionalFields(this)">`;
+                if (field.options) {
+                    field.options.forEach(opt => {
+                        const selected = opt.value === value ? 'selected' : '';
+                        html += `<option value="${opt.value}" ${selected}>${escapeHtml(opt.label)}</option>`;
+                    });
+                }
+                html += `</select>`;
+                break;
+            case 'textarea':
+                html += `<textarea id="${field.id}" name="${field.name}" ${required} placeholder="${placeholder}" rows="${field.rows || 3}" class="form-control">${escapeHtml(value)}</textarea>`;
+                break;
+            case 'hidden':
+                html += `<input type="hidden" id="${field.id}" name="${field.name}" value="${value}">`;
+                break;
+            case 'checkbox':
+                html += `
+                <div class="checkbox-group">
+                    <input type="checkbox" id="${field.id}" name="${field.name}" ${field.checked ? 'checked' : ''} ${required}>
+                    <label class="checkbox-label" for="${field.id}">${escapeHtml(field.placeholder || '')}</label>
+                </div>`;
+                break;
+            default:
+                html += `<input type="${field.type || 'text'}" id="${field.id}" name="${field.name}" value="${value}" ${required} placeholder="${placeholder}" class="form-control">`;
+        }
+
+        html += `${helpText}</div>`;
+    });
+
+    html += `
+        <div class="form-actions mt-3">
+            <button type="submit" class="btn btn-primary">${submitLabel}</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+    </form>`;
+
+    return html;
+}
+
+// Handle conditional fields in forms
+function handleFormConditionalFields(selectElement) {
+    const form = selectElement.closest('form');
+    const fieldName = selectElement.name;
+    const value = selectElement.value;
+
+    form.querySelectorAll('.conditional-field').forEach(field => {
+        const conditionField = field.getAttribute('data-condition-field');
+        const conditionValue = field.getAttribute('data-condition-value');
+
+        if (conditionField === fieldName) {
+            if (conditionValue === value || (conditionValue === 'not_empty' && value !== '')) {
+                field.classList.remove('hidden');
+                field.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+            } else {
+                field.classList.add('hidden');
+                field.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+            }
+        }
+    });
+}
+
+// Compatibility wrapper for components that still use createTable
+function createTable(headers, data) {
+    return createDataTable(headers, data);
 }
 
 // Toggle sidebar on mobile

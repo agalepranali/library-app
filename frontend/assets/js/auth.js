@@ -21,13 +21,17 @@ class AuthManager {
         }
     }
 
-    async login(email, password) {
+    async login(identifier, password) {
         try {
             // Make API call
-            const response = await AuthAPI.login(email, password);
+            const response = await AuthAPI.login(identifier, password);
 
             this.currentUser = response.user;
             this.isAuthenticated = true;
+
+            // Save to local storage
+            localStorage.setItem(CONFIG.TOKEN_KEY, response.token);
+            localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(response.user));
 
             log('Login successful:', this.currentUser);
             return response;
@@ -40,13 +44,41 @@ class AuthManager {
 
     async logout() {
         try {
-            await AuthAPI.logout();
-        } catch (err) {
-            log('Logout error (token may have expired):', err.message);
-        } finally {
+            log('Initiating logout...');
+
+            // Call API logout endpoint (but continue even if it fails)
+            try {
+                await AuthAPI.logout();
+                log('Backend logout completed successfully');
+            } catch (apiErr) {
+                log('Backend logout failed, continuing with local cleanup:', apiErr.message);
+            }
+
+            // Clear all storage data
+            log('Clearing local storage...');
+            localStorage.removeItem(CONFIG.TOKEN_KEY);
+            localStorage.removeItem(CONFIG.USER_KEY);
+            sessionStorage.clear();
+
+            // Reset auth state
             this.currentUser = null;
             this.isAuthenticated = false;
-            this.showLoginPage();
+
+            log('Logout complete, redirecting to login page...');
+
+            // Ensure redirect happens with a small delay to allow logs to process
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 100);
+
+        } catch (err) {
+            // Even if there's an error, try to redirect
+            error('Critical logout error:', err);
+            localStorage.clear();
+            sessionStorage.clear();
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 100);
         }
     }
 
@@ -68,11 +100,13 @@ class AuthManager {
     }
 
     showLoginPage() {
+        document.body.classList.add('login-bg');
         document.getElementById('loginPage').classList.add('active');
         document.getElementById('mainPage').classList.remove('active');
     }
 
     showMainPage() {
+        document.body.classList.remove('login-bg');
         document.getElementById('loginPage').classList.remove('active');
         document.getElementById('mainPage').classList.add('active');
     }
@@ -85,36 +119,24 @@ const Auth = new AuthManager();
 // LOGIN FORM HANDLER
 // ============================================
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Login Form Handler
     const loginForm = document.getElementById('loginForm');
-
     if (loginForm) {
-        loginForm.addEventListener('submit', async function(e) {
+        loginForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-
-            const email = document.getElementById('email').value;
+            const identifier = document.getElementById('loginIdentifier').value;
             const password = document.getElementById('password').value;
-            const rememberMe = document.getElementById('rememberMe').checked;
-
             try {
-                // Show loading
                 API.showLoading();
-
-                // Login
-                const response = await Auth.login(email, password);
-
-                // Show success message
+                const response = await Auth.login(identifier, password);
                 showToast(`Welcome back, ${response.user.first_name || 'User'}!`, 'success');
-
-                // Wait a moment then navigate
                 setTimeout(() => {
                     Auth.showMainPage();
-                    initializeDashboard();
+                    navigateToPage('dashboard');
                     updateNavigation();
                 }, 1000);
-
             } catch (err) {
-                // Show error message
                 const errorMsg = err.message || 'Login failed. Please try again.';
                 document.getElementById('loginError').textContent = errorMsg;
                 document.getElementById('loginError').style.display = 'block';
@@ -125,29 +147,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Check if already logged in
+    // 2. Logout Button Handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        log('Logout button listener attached');
+        logoutBtn.onclick = async function (e) {
+            e.preventDefault();
+            log('Logout button clicked');
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    logoutBtn.disabled = true;
+                    logoutBtn.textContent = 'Logging out...';
+                    await Auth.logout();
+                } catch (err) {
+                    error('Logout handler error:', err);
+                    // Redirect anyway on error
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 500);
+                }
+            }
+        };
+    }
+
+    // 3. Initial Auth Check
     if (Auth.isAuthenticated) {
         Auth.showMainPage();
-        initializeDashboard();
+        navigateToPage('dashboard');
         updateNavigation();
     } else {
         Auth.showLoginPage();
-    }
-});
-
-// ============================================
-// LOGOUT HANDLER
-// ============================================
-
-document.addEventListener('DOMContentLoaded', function() {
-    const logoutBtn = document.getElementById('logoutBtn');
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', async function() {
-            if (confirm('Are you sure you want to logout?')) {
-                await Auth.logout();
-            }
-        });
     }
 });
 
@@ -156,84 +185,56 @@ document.addEventListener('DOMContentLoaded', function() {
 // ============================================
 
 function updateNavigation() {
-    const user = Auth.getCurrentUser();
+    try {
+        const user = Auth.getCurrentUser();
 
-    if (!user) return;
-
-    // Update user info in navbar
-    document.getElementById('userDisplayName').textContent = 
-        user.first_name + ' ' + user.last_name || user.username;
-    document.getElementById('userRole').textContent = 
-        user.role.toUpperCase();
-
-    // Update menu based on role
-    const role = user.role;
-    const menuItems = CONFIG.ROLE_MENUS[role] || [];
-
-    // Hide/show menu items based on role
-    document.querySelectorAll('[data-page]').forEach(link => {
-        const page = link.getAttribute('data-page');
-        if (menuItems.includes(page)) {
-            link.parentElement?.classList.remove('hidden');
-        } else {
-            link.parentElement?.classList.add('hidden');
+        if (!user) {
+            log('No user found for navigation update');
+            return;
         }
-    });
 
-    log(`Navigation updated for role: ${role}`);
-}
+        // Update user info in navbar
+        const displayNameElem = document.getElementById('userDisplayName');
+        const roleElem = document.getElementById('userRole');
 
-// ============================================
-// PAGE NAVIGATION HANDLER
-// ============================================
+        if (displayNameElem) {
+            const firstName = user.first_name || '';
+            const lastName = user.last_name || '';
+            const fullName = (firstName + ' ' + lastName).trim();
+            displayNameElem.textContent = fullName || user.username || 'User';
+        }
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Navigation links
-    document.querySelectorAll('[data-page]').forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
+        if (roleElem && user.role) {
+            roleElem.textContent = user.role.toUpperCase();
 
-            const page = this.getAttribute('data-page');
-            navigateToPage(page);
+            // Log role for debugging
+            log(`Setting body class for role: ${user.role}`);
 
-            // Update active link
-            document.querySelectorAll('[data-page]').forEach(l => 
-                l.classList.remove('active')
-            );
-            this.classList.add('active');
+            // Add role-based class to body for easy styling
+            document.body.className = document.body.className
+                .split(' ')
+                .filter(c => !c.startsWith('role-'))
+                .join(' ');
+            document.body.classList.add(`role-${user.role}`);
+        }
+
+        // Update menu based on role
+        const role = user.role;
+        const menuItems = CONFIG.ROLE_MENUS[role] || [];
+
+        // Hide/show menu items based on role
+        document.querySelectorAll('[data-page]').forEach(link => {
+            const page = link.getAttribute('data-page');
+            if (menuItems.includes(page)) {
+                link.parentElement?.classList.remove('hidden');
+            } else {
+                link.parentElement?.classList.add('hidden');
+            }
         });
-    });
-});
 
-function navigateToPage(page) {
-    // Hide all content pages
-    document.querySelectorAll('.content-page').forEach(p => 
-        p.classList.remove('active')
-    );
-
-    // Show selected page
-    const pageElement = document.getElementById(page + 'Page');
-    if (pageElement) {
-        pageElement.classList.add('active');
-
-        // Call page initialization function
-        const initFunction = window[`init${capitalize(page)}`];
-        if (typeof initFunction === 'function') {
-            initFunction();
-        }
+        log(`Navigation updated for role: ${role}`);
+    } catch (err) {
+        error('Error in updateNavigation:', err);
     }
-
-    // Scroll to top
-    window.scrollTo(0, 0);
 }
 
-function capitalize(str) {
-    return str.split('_').map(word => {
-        return word.charAt(0).toUpperCase() + word.slice(1);
-    }).join('');
-}
-
-// Navigate to dashboard on load
-function initializeDashboard() {
-    navigateToPage('dashboard');
-}
