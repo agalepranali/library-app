@@ -17,6 +17,7 @@ from apps.academics.api_views import (
     AttendanceListAPIView, StudentAttendanceAPIView,
     ResultListAPIView, StudentResultsAPIView, StudentListAPIView,
     SyllabusListAPIView, SyllabusDetailAPIView, NoteListAPIView, NoteDetailAPIView,
+    SubjectListAPIView,
 )
 from apps.admission.api_views import AdmissionListAPIView, AdmissionDetailAPIView
 from apps.library.api_views import (
@@ -52,6 +53,9 @@ api_urlpatterns = [
     # Attendance
     path('attendance/',         AttendanceListAPIView.as_view(),   name='api_attendance_list'),
     path('attendance/student/', StudentAttendanceAPIView.as_view(), name='api_attendance_student'),
+    path('subjects/', SubjectListAPIView.as_view(), name='api_subject_list'),
+    # note: course subjects already added above earlier in this list
+    # path('courses/<str:course_id>/subjects/', CourseSubjectsAPIView.as_view(), name='api_course_subjects'),
 
     # Results
     path('results/',         ResultListAPIView.as_view(),   name='api_result_list'),

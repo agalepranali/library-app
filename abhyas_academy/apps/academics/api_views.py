@@ -119,6 +119,17 @@ class CourseSubjectsAPIView(APIView):
         return Response(list(subjects))
 
 
+class SubjectListAPIView(APIView):
+    """GET /api/subjects/ - list all active subjects (for dropdowns)"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        subjects = Subject.objects.filter(is_active=True).values(
+            'id', 'code', 'name', 'course'
+        )
+        return Response(list(subjects))
+
+
 class AttendanceListAPIView(APIView):
     """
     GET  /api/attendance/          - teacher/admin: all attendance
@@ -193,7 +204,16 @@ class StudentAttendanceAPIView(APIView):
                 'date': r.date,
                 'status': r.status,
             })
-        return Response(data)
+        # return both the raw records and some summary metrics; frontend previously
+        # only looked at `attendance.percentage`, so keeping that field avoids any
+        # breakage.  older code that iterates over the list will still work using
+        # `attendance.records` if we update it accordingly.
+        return Response({
+            'records': data,
+            'total': total,
+            'present': present,
+            'percentage': percentage,
+        })
 
 
 class ResultListAPIView(APIView):

@@ -83,8 +83,13 @@ class LogoutAPIView(APIView):
 
     def post(self, request):
         try:
-            request.user.auth_token.delete()
-        except Exception:
+            # Token is stored differently in Django Rest Framework depending on how it was created
+            if hasattr(request.user, 'auth_token'):
+                request.user.auth_token.delete()
+            else:
+                Token.objects.filter(user=request.user).delete()
+        except Exception as e:
+            print(f"Logout Error: {e}")
             pass
         return Response({'message': 'Logged out successfully.'})
 

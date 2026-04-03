@@ -76,6 +76,9 @@
                     </ul>
 
                     <div class="navbar-right">
+                        <button id="themeToggleBtn" class="btn btn-secondary btn-sm" aria-label="Toggle Theme" style="font-size: 16px; padding: 6px 10px; background: transparent; border: 1px solid var(--border-color); color: var(--text-main);">
+                            🌙
+                        </button>
                         <div class="user-info">
                             <span id="userDisplayName" class="user-name">User</span>
                             <span id="userRole" class="user-role">Role</span>
@@ -143,7 +146,8 @@
                             <span class="icon">💳</span> Fee Payments
                         </a>
                     </li>
-                    <li class="admin-only librarian-only">
+                    <!-- library link should also be visible to students so they can view issued books -->
+                    <li class="admin-only librarian-only student-only">
                         <a href="#" data-page="library" class="sidebar-item">
                             <span class="icon">📖</span> Library
                         </a>
@@ -333,12 +337,12 @@
     <script src="assets/js/auth.js?v=11"></script>
     <script src="assets/js/admin-validation.js?v=11"></script>
     <script src="assets/js/ui.js?v=11"></script>
+    <script src="assets/js/library.js?v=11"></script>
     <script src="assets/js/dashboard.js?v=11"></script>
     <script src="assets/js/profile.js?v=11"></script>
     <script src="assets/js/courses.js?v=11"></script>
     <script src="assets/js/attendance.js?v=11"></script>
     <script src="assets/js/results.js?v=11"></script>
-    <script src="assets/js/library.js?v=11"></script>
     <script src="assets/js/payments.js?v=11"></script>
     <script src="assets/js/quiz.js?v=11"></script>
     <script src="assets/js/admissions.js?v=11"></script>

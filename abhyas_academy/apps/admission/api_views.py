@@ -156,7 +156,8 @@ class AdmissionListAPIView(APIView):
 
 
 class AdmissionDetailAPIView(APIView):
-    """PATCH /api/admission/<id>/ - approve/reject"""
+    """PATCH /api/admission/<id>/ - approve/reject
+       DELETE /api/admission/<id>/ - delete admission (admin only)"""
     permission_classes = [IsAuthenticated]
 
     def patch(self, request, admission_id):
@@ -174,3 +175,13 @@ class AdmissionDetailAPIView(APIView):
             admission.rejection_reason = rejection_reason
         admission.save()
         return Response({'message': 'Admission updated.', 'status': admission.status})
+
+    def delete(self, request, admission_id):
+        user = request.user
+        role = getattr(user, 'role', 'student')
+        if role not in ('admin',) and not user.is_staff:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        admission = get_object_or_404(Admission, id=admission_id)
+        admission.delete()
+        return Response({'message': 'Admission deleted successfully.'}, status=status.HTTP_204_NO_CONTENT)

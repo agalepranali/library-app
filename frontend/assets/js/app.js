@@ -8,6 +8,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     // Initialize page navigation
     initializeNavigation();
 
+    // Initialize theme toggle
+    initializeThemeToggle();
+
     // Check authentication
     if (Auth.isAuthenticated) {
         Auth.showMainPage();
@@ -56,8 +59,87 @@ function initializeNavigation() {
 // PAGE NAVIGATION
 // ============================================
 
+function applyTheme(page) {
+    const themes = {
+        dashboard: { h: 221, s: '83%', l: '53%', bg: '#f8fafc', bgRgb: '248, 250, 252', darkBg: '#0f172a', darkBgRgb: '15, 23, 42' },
+        users: { h: 142, s: '71%', l: '45%', bg: '#f0fdf4', bgRgb: '240, 253, 244', darkBg: '#052e16', darkBgRgb: '5, 46, 22' },
+        courses: { h: 199, s: '89%', l: '48%', bg: '#f0f9ff', bgRgb: '240, 249, 255', darkBg: '#082f49', darkBgRgb: '8, 47, 73' },
+        admissions: { h: 282, s: '44%', l: '47%', bg: '#faf5ff', bgRgb: '250, 245, 255', darkBg: '#3b0764', darkBgRgb: '59, 7, 100' },
+        payments: { h: 160, s: '84%', l: '39%', bg: '#ecfdf5', bgRgb: '236, 253, 245', darkBg: '#064e3b', darkBgRgb: '6, 78, 59' },
+        attendance: { h: 338, s: '71%', l: '53%', bg: '#fdf2f8', bgRgb: '253, 242, 248', darkBg: '#500724', darkBgRgb: '80, 7, 36' },
+        results: { h: 45, s: '93%', l: '47%', bg: '#fefce8', bgRgb: '254, 252, 232', darkBg: '#422006', darkBgRgb: '66, 32, 6' },
+        library: { h: 32, s: '95%', l: '54%', bg: '#fff7ed', bgRgb: '255, 247, 237', darkBg: '#431407', darkBgRgb: '67, 20, 7' },
+        academic: { h: 12, s: '76%', l: '61%', bg: '#fff1f2', bgRgb: '255, 241, 242', darkBg: '#4c0519', darkBgRgb: '76, 5, 25' },
+        gallery: { h: 262, s: '83%', l: '58%', bg: '#f5f3ff', bgRgb: '245, 243, 255', darkBg: '#2e1065', darkBgRgb: '46, 16, 101' },
+    };
+
+    const theme = themes[page] || themes['dashboard'];
+    
+    let styleEl = document.getElementById('dynamic-theme');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dynamic-theme';
+        document.head.appendChild(styleEl);
+    }
+    
+    styleEl.textContent = `
+        :root {
+            --primary-h: ${theme.h};
+            --primary-s: ${theme.s};
+            --primary-l: ${theme.l};
+            --bg-main: ${theme.bg};
+            --bg-main-rgb: ${theme.bgRgb};
+        }
+        :root[data-theme="dark"] {
+            --bg-main: ${theme.darkBg};
+            --bg-main-rgb: ${theme.darkBgRgb};
+        }
+    `;
+}
+
+// ============================================
+// THEME INITIALIZATION
+// ============================================
+
+function initializeThemeToggle() {
+    const toggleBtn = document.getElementById('themeToggleBtn');
+    
+    // Set initial theme
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const currentTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    
+    if (toggleBtn) {
+        updateThemeIcon(toggleBtn, currentTheme);
+        
+        toggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(toggleBtn, newTheme);
+        });
+    }
+}
+
+function updateThemeIcon(btn, theme) {
+    if (theme === 'dark') {
+        btn.innerHTML = '☀️';
+        btn.setAttribute('aria-label', 'Switch to Light Mode');
+    } else {
+        btn.innerHTML = '🌙';
+        btn.setAttribute('aria-label', 'Switch to Dark Mode');
+    }
+}
+
 async function navigateToPage(page) {
     log('Navigating to page:', page);
+
+    // Apply dynamic theme based on route
+    applyTheme(page);
 
     // Hide all pages
     document.querySelectorAll('.content-page').forEach(p =>

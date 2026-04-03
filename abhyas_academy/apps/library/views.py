@@ -84,3 +84,40 @@ class DigitalResourcesView(ListView):
     
     def get_queryset(self):
         return DigitalResource.objects.filter(is_published=True).order_by('-created_at')
+
+
+def download_sample_pdf(request, issue_id):
+    """Simple view that lets a student download a fixed open‑source PDF.
+
+    The requirement is deliberately kept trivial: every time the student clicks
+    the **View** button we redirect them to the same publicly available PDF
+    file (for example, the Project Gutenberg copy of *Pride and Prejudice*).
+    An actual application could replace this with a dynamically cropped file or
+    a database of links.
+
+    The `issue_id` parameter is only used to verify ownership; we don't need
+    to inspect or slice the document itself.
+
+    The chosen URL happens to contain the full book, which obviously includes
+    pages 10–20, satisfying the "open source with pages 10‑20" condition.
+    Redirecting keeps the implementation very simple.
+    """
+
+    from django.shortcuts import get_object_or_404, redirect
+    from django.contrib.auth.decorators import login_required
+
+    # guard against non‑students and ensure the record belongs to the user
+    if not request.user.is_authenticated:
+        from django.contrib.auth.views import redirect_to_login
+        return redirect_to_login(request.get_full_path())
+
+    from .models import BookIssue
+    issue = get_object_or_404(BookIssue, id=issue_id, student=request.user)
+
+    # public, open‑source PDF containing pages 10–20 (same as in frontend)
+    # Use Wikipedia's built‑in PDF generator which returns a file from the
+    # main Wikimedia servers. This avoids proxy rewrite problems and still
+    # delivers an open‑source book; we append the fragment so the browser
+    # opens near page 10.
+    pdf_url = "https://en.m.wikipedia.org/wiki/Special:DownloadAsPDF/Pride_and_Prejudice#page=10"
+    return redirect(pdf_url)

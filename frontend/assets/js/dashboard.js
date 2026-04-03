@@ -41,19 +41,36 @@ async function loadStudentDashboard() {
     const dashboardContent = document.getElementById('dashboardContent');
     const subtitle = document.getElementById('dashboardSubtitle');
 
-    subtitle.textContent = `Welcome back, ${user.first_name}!`;
+    // avoid showing 'NA' as a name
+    const nick = user.first_name && !/^NA$/i.test(user.first_name) ? user.first_name : '';
+    subtitle.textContent = `Welcome back${nick ? ', ' + nick : ''}!`;
 
     try {
         // Fetch data
-        const [admission, courses, attendance, results] = await Promise.all([
+        const [admission, courses, attendanceResp, results] = await Promise.all([
             StudentAPI.getAdmission().catch(() => null),
             StudentAPI.getCourses().catch(() => []),
             StudentAPI.getAttendance().catch(() => null),
             StudentAPI.getResults().catch(() => []),
         ]);
 
-        let html = '';
+        // attendanceResp may be null (error), or an object containing summary
+        // and records.  Normalize it so that `attendance` always refers to the
+        // summary object and `attendance.records` holds the list.
+        let attendance = null;
+        if (attendanceResp) {
+            if (Array.isArray(attendanceResp)) {
+                // old-style response, treat as records only
+                const total = attendanceResp.length;
+                const present = attendanceResp.filter(a => a.status === 'present').length;
+                const pct = total > 0 ? (present / total * 100).toFixed(1) : 0;
+                attendance = { records: attendanceResp, total, present, percentage: pct };
+            } else {
+                attendance = attendanceResp;
+            }
+        }
 
+        let html = '';
         // Overview Stats Grid
         html += '<div class="dashboard-grid">';
 
@@ -78,7 +95,7 @@ async function loadStudentDashboard() {
             'primary'
         );
 
-        if (attendance && attendance.percentage) {
+        if (attendance && attendance.percentage !== undefined) {
             const attendancePercent = parseFloat(attendance.percentage);
             const type = attendancePercent >= 75 ? 'success' : 'danger';
             html += createStatCard('Attendance',
@@ -91,6 +108,21 @@ async function loadStudentDashboard() {
             results.length || 0,
             'info'
         );
+
+        // Library quick link for students with issued books
+        if (typeof LibraryAPI !== 'undefined') {
+            try {
+                const myBooks = await LibraryAPI.getMyBooks().catch(() => []);
+                if (myBooks && myBooks.length > 0) {
+                    html += createStatCard('Library',
+                        `<a href="#" onclick="navigateToPage('library'); return false;" class="text-decoration-none">View Issued</a>`,
+                        'primary'
+                    );
+                }
+            } catch (err) {
+                console.warn('LibraryAPI not available:', err);
+            }
+        }
 
         html += '</div>';
 

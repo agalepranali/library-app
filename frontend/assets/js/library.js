@@ -7,8 +7,15 @@ async function initLibrary() {
     libraryContent.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
 
     try {
-        // Show my books first
-        const myBooks = await LibraryAPI.getMyBooks().catch(() => null);
+        // Show my books first (if available). if the request fails due to
+        // authorization we'll fall back gracefully and display a notice later.
+        let myBooks;
+        try {
+            myBooks = await LibraryAPI.getMyBooks();
+        } catch (e) {
+            console.warn('Could not fetch myBooks:', e.message);
+            myBooks = null;
+        }
 
         let html = '';
 
@@ -20,6 +27,11 @@ async function initLibrary() {
             });
             html += '</div>';
             html += '<hr style="margin: 30px 0;">';
+        } else if (myBooks === null) {
+            // could not load – probably not authenticated
+            html += '<div class="alert alert-warning">';
+            html += 'Login to view any books you have issued.';
+            html += '</div>';
         }
 
         // Load available books

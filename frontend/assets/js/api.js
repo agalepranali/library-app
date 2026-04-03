@@ -255,7 +255,10 @@ const StudentAPI = {
     },
 
     async getSubjects(courseId) {
-        return API.get(`/courses/${courseId}/subjects/`);
+        if (courseId) {
+            return API.get(`/courses/${courseId}/subjects/`);
+        }
+        return API.get('/subjects/');
     },
 };
 
@@ -379,6 +382,10 @@ const AdminAPI = {
             status: 'rejected',
             rejection_reason: reason
         });
+    },
+
+    async deleteAdmission(admissionId) {
+        return API.delete(`/admission/${admissionId}/`);
     },
 
     async getPayments() {

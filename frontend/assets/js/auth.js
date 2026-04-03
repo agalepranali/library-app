@@ -198,8 +198,14 @@ function updateNavigation() {
         const roleElem = document.getElementById('userRole');
 
         if (displayNameElem) {
-            const firstName = user.first_name || '';
-            const lastName = user.last_name || '';
+            // some test accounts use "NA" for names; treat that as blank
+            const clean = s => {
+                if (!s) return '';
+                s = s.trim();
+                return /^NA$/i.test(s) ? '' : s;
+            };
+            const firstName = clean(user.first_name);
+            const lastName = clean(user.last_name);
             const fullName = (firstName + ' ' + lastName).trim();
             displayNameElem.textContent = fullName || user.username || 'User';
         }

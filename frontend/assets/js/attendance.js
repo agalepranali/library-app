@@ -99,9 +99,10 @@ async function initAttendance() {
 
 async function showMarkAttendanceModal() {
     try {
-        const [students, courses] = await Promise.all([
+        const [students, courses, allSubjects] = await Promise.all([
             AdminAPI.getStudents(),
-            StudentAPI.getCourses()
+            StudentAPI.getCourses(),
+            StudentAPI.getSubjects()  // fetch all subjects irrespective of course
         ]);
 
         if (students.length === 0) {
@@ -114,9 +115,10 @@ async function showMarkAttendanceModal() {
             return;
         }
 
-        // We'll need subjects too, but they depend on the course.
-        // For simplicity in this modal, we'll let them select a course first.
-        const fields = [
+        // We'll need subjects too; they can come from allSubjects or be
+        // filtered by a chosen course.  Admin complained that the earlier form
+        // forced a course choice before showing subjects, so subject dropdown
+        // is always available now.
             {
                 id: 'student_id',
                 name: 'student_id',
@@ -131,10 +133,10 @@ async function showMarkAttendanceModal() {
             {
                 id: 'course_id',
                 name: 'course_id',
-                label: 'Course',
+                label: 'Course (optional)',
                 type: 'select',
-                required: true,
-                options: [{ value: '', label: 'Select Course' }, ...courses.map(c => ({ value: c.id, label: c.name }))]
+                required: false,
+                options: [{ value: '', label: 'Any Course' }, ...courses.map(c => ({ value: c.id, label: c.name }))]
             },
             {
                 id: 'subject_id',
@@ -142,8 +144,7 @@ async function showMarkAttendanceModal() {
                 label: 'Subject',
                 type: 'select',
                 required: true,
-                options: [{ value: '', label: 'Select a course first' }],
-                conditional: { field: 'course_id', value: 'not_empty' }
+                options: [{ value: '', label: 'Select Subject' }],
             },
             {
                 id: 'date',
@@ -178,28 +179,29 @@ async function showMarkAttendanceModal() {
 
         showModal('Mark Attendance', createForm(fields, 'Save Attendance', 'attendanceForm'));
 
-        // Handle course change to update subjects
+        // Handle course change to update subject list (filtering allSubjects)
         const courseSelect = document.getElementById('course_id');
         const subjectSelect = document.getElementById('subject_id');
 
-        courseSelect.addEventListener('change', async () => {
-            const courseId = courseSelect.value;
-            if (!courseId) {
-                subjectSelect.innerHTML = '<option value="">Select a course first</option>';
+        function populateSubjects(list) {
+            if (!list || list.length === 0) {
+                subjectSelect.innerHTML = '<option value="">No subjects available</option>';
                 return;
             }
+            subjectSelect.innerHTML = '<option value="">Select Subject</option>' +
+                list.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
 
-            try {
-                subjectSelect.innerHTML = '<option value="">Loading subjects...</option>';
-                const subjects = await StudentAPI.getSubjects(courseId);
-                if (subjects.length === 0) {
-                    subjectSelect.innerHTML = '<option value="">No subjects found for this course</option>';
-                } else {
-                    subjectSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-                }
-            } catch (err) {
-                subjectSelect.innerHTML = '<option value="">Error loading subjects</option>';
+        populateSubjects(allSubjects);
+
+        courseSelect.addEventListener('change', () => {
+            const courseId = courseSelect.value;
+            if (!courseId) {
+                populateSubjects(allSubjects);
+                return;
             }
+            const filtered = allSubjects.filter(s => s.course === courseId);
+            populateSubjects(filtered);
         });
 
         const form = document.getElementById('attendanceForm');

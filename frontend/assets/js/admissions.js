@@ -135,21 +135,36 @@ function processAdmission(index) {
     const admission = window.allAdmissions[index];
     if (!admission) return;
 
-    if (admission.status !== 'pending') {
-        showToast(`This application is already ${admission.status}`, 'info');
-        return;
-    }
-
     const content = `
         <div class="p-20">
             <p>Process admission for <strong>${escapeHtml(admission.first_name + ' ' + admission.last_name)}</strong>?</p>
             <div class="mt-20 flex gap-10">
+                ${admission.status === 'pending' ? `
                 <button class="btn btn-success" onclick="approveAdmission('${admission.id}')">Approve</button>
-                <button class="btn btn-danger" onclick="promptRejectAdmission('${admission.id}')">Reject</button>
+                <button class="btn btn-warning" onclick="promptRejectAdmission('${admission.id}')">Reject</button>
+                ` : ''}
+                <button class="btn btn-danger" onclick="promptDeleteAdmission('${admission.id}')">Delete</button>
             </div>
         </div>
     `;
     showModal('Process Admission', content);
+}
+
+async function promptDeleteAdmission(admissionId) {
+    try {
+        const confirmed = await showConfirmDialog('Are you totally sure you want to DELETE this admission permanently?', 'danger');
+        if (!confirmed) return;
+
+        API.showLoading();
+        await AdminAPI.deleteAdmission(admissionId);
+        showToast('Admission deleted permanently', 'success');
+        closeModal();
+        initAdmissions();
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        API.hideLoading();
+    }
 }
 
 async function approveAdmission(admissionId) {

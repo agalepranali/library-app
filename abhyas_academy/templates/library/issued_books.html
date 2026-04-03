@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+
+{% block title %}My Issued Books - Abhyas Academy{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h1 class="text-primary"><i class="fas fa-book"></i> My Issued Books</h1>
+    {% if issued_books %}
+        <div class="table-responsive mt-4">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Issued On</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issued_books %}
+                    <tr>
+                        <td>{{ issue.book.title }}</td>
+                        <td>{{ issue.book.author }}</td>
+                        <td>{{ issue.issue_date }}</td>
+                        <td>{{ issue.due_date }}</td>
+                        <td>{{ issue.get_status_display }}</td>
+                        <td>
+                            <a href="{% url 'view_book_pdf' issue.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-4">You have not issued any books.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -227,9 +227,14 @@ function createIssuedBookCard(issue) {
                     <strong>Due:</strong> ${formatDate(issue.due_date)}
                 </div>
                 ${!isReturned ? `
-                <button class="btn btn-warning btn-sm" onclick="returnBook('${issue.book_id}')">
-                    Return Book
-                </button>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <a href="https://en.m.wikipedia.org/wiki/Special:DownloadAsPDF/Pride_and_Prejudice#page=10" target="_blank" download="issued_book.pdf" class="btn btn-primary btn-sm" style="flex: 1; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                        View Book
+                    </a>
+                    <button class="btn btn-warning btn-sm" onclick="returnBook('${issue.book_id}')" style="flex: 1;">
+                        Return Book
+                    </button>
+                </div>
                 ` : ''}
             </div>
         </div>
