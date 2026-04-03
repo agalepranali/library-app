@@ -6,42 +6,28 @@ async function initAttendance() {
     const user = Auth.getCurrentUser();
     const role = user?.role;
     const attendanceContent = document.getElementById('attendanceContent');
-    attendanceContent.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+    attendanceContent.innerHTML = '<div class="loading-spinner active" style="position:static; background:none;"><div class="spinner" style="border-top-color:var(--primary-color)"></div></div>';
 
     try {
         const isAdminOrTeacher = role === 'admin' || role === 'teacher';
 
-        // Generate 50 rows of dummy data for demonstration
-        const subjects = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'Computer Science'];
-        const statuses = ['present', 'present', 'present', 'absent', 'late', 'leave'];
-        const studentNames = ['Amit Kumar', 'Priya Singh', 'Rahul Verma', 'Sneha Gupta', 'Vikram Rathore', 'Anjali Devi'];
-
-        const dummyAttendance = [];
-        const today = new Date();
-
-        for (let i = 0; i < 15; i++) {
-            const date = new Date();
-            date.setDate(today.getDate() - i);
-
-            dummyAttendance.push({
-                id: `dummy-${i}`,
-                student: studentNames[Math.floor(Math.random() * studentNames.length)],
-                subject: subjects[Math.floor(Math.random() * subjects.length)],
-                date: date.toISOString().split('T')[0],
-                status: statuses[Math.floor(Math.random() * statuses.length)],
-                notes: i % 10 === 0 ? 'Medical leave requested' : (i % 7 === 0 ? 'Late by 10 mins' : '')
-            });
+        let attendance = [];
+        if (isAdminOrTeacher) {
+            const data = await TeacherAPI.getAttendance();
+            attendance = Array.isArray(data) ? data : (data?.results || []);
+        } else {
+            const data = await StudentAPI.getAttendance();
+            attendance = Array.isArray(data) ? data : (data?.results || []);
         }
 
-        const attendance = dummyAttendance;
         let html = '';
 
         if (isAdminOrTeacher) {
             html += `
                 <div class="page-header mb-4">
                     <div class="header-main">
-                        <h2 class="section-title">Attendance Management (Demo Data)</h2>
-                        <p class="text-muted">Viewing ${attendance.length} sample attendance records for UI testing.</p>
+                        <h2 class="section-title">Attendance Management</h2>
+                        <p class="text-muted">${attendance.length} attendance record${attendance.length !== 1 ? 's' : ''} found.</p>
                     </div>
                     <div class="header-actions">
                         <button class="btn btn-primary" onclick="showMarkAttendanceModal()">
@@ -50,50 +36,55 @@ async function initAttendance() {
                     </div>
                 </div>
             `;
-        }
 
-        // Calculate statistics for students
-        if (!isAdminOrTeacher) {
+            if (attendance.length === 0) {
+                html += createEmptyState('📅', 'No Records Yet', 'No attendance records found. Use "Mark Attendance" to add the first record.');
+            } else {
+                html += createDataTable(
+                    ['Student', 'Subject', 'Date', 'Status', 'Notes'],
+                    attendance.map(a => [
+                        escapeHtml(a.student_name || a.student || '—'),
+                        escapeHtml(a.subject_name || a.subject || '—'),
+                        formatDate(a.date),
+                        getStatusBadge(a.status),
+                        escapeHtml(a.notes || a.remarks || '—')
+                    ])
+                );
+            }
+        } else {
+            // Student view with statistics
             const totalClasses = attendance.length;
             const presentCount = attendance.filter(a => a.status === 'present').length;
-            const attendancePercent = ((presentCount / totalClasses) * 100).toFixed(1);
+            const attendancePercent = totalClasses > 0 ? ((presentCount / totalClasses) * 100).toFixed(1) : 0;
 
-            html += '<div class="attendance-stats">';
+            html += '<div class="attendance-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-bottom:32px;">';
             html += createStatCard('Total Classes', totalClasses, 'primary');
             html += createStatCard('Present', presentCount, 'success');
             html += createStatCard('Attendance %', attendancePercent + '%',
                 attendancePercent >= 75 ? 'success' : 'danger');
             html += '</div>';
 
-            html += '<h3>My Attendance History</h3>';
-            html += createTable(
-                ['Date', 'Subject', 'Status', 'Notes'],
-                attendance.slice(0, 25).map(a => [
-                    formatDate(a.date),
-                    a.subject,
-                    getStatusBadge(a.status),
-                    a.notes || '-'
-                ])
-            );
-        } else {
-            // Admin/Teacher Table
-            html += createDataTable(
-                ['Student', 'Subject', 'Date', 'Status', 'Notes'],
-                attendance.map(a => [
-                    a.student,
-                    a.subject,
-                    formatDate(a.date),
-                    getStatusBadge(a.status),
-                    a.notes || '-'
-                ])
-            );
+            if (attendance.length === 0) {
+                html += createEmptyState('📅', 'No Attendance Records', 'Your attendance records will appear here once your teacher starts marking attendance.');
+            } else {
+                html += '<h3 style="margin-bottom:16px;font-size:18px;font-weight:700;">My Attendance History</h3>';
+                html += createTable(
+                    ['Date', 'Subject', 'Status', 'Notes'],
+                    attendance.map(a => [
+                        formatDate(a.date),
+                        escapeHtml(a.subject_name || a.subject || '—'),
+                        getStatusBadge(a.status),
+                        escapeHtml(a.notes || a.remarks || '—')
+                    ])
+                );
+            }
         }
 
         attendanceContent.innerHTML = html;
 
     } catch (err) {
         error('Attendance loading error:', err);
-        attendanceContent.innerHTML = createEmptyState('⚠️', 'Error', err.message);
+        attendanceContent.innerHTML = createEmptyState('⚠️', 'Could Not Load Attendance', err.message || 'Please check your connection and try again.');
     }
 }
 

@@ -2,8 +2,27 @@
 // MAIN APP INITIALIZATION
 // ============================================
 
+// ============================================
+// THEME MANAGEMENT
+// ============================================
+
+function applyTheme(isDark) {
+    document.body.classList.toggle('dark', isDark);
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) toggle.checked = isDark;
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+function toggleTheme(isDark) {
+    applyTheme(isDark);
+}
+
 document.addEventListener('DOMContentLoaded', async function () {
     log('App initialized');
+
+    // Sync toggle checkbox with theme already applied by config.js
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) toggle.checked = document.body.classList.contains('dark');
 
     // Initialize page navigation
     initializeNavigation();

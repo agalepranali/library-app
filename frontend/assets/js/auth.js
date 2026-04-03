@@ -222,13 +222,17 @@ function updateNavigation() {
         const role = user.role;
         const menuItems = CONFIG.ROLE_MENUS[role] || [];
 
-        // Hide/show menu items based on role
+        // First hide ALL nav items, then show only those in this role's menu.
+        // This prevents stale visibility from a previous session or role.
         document.querySelectorAll('[data-page]').forEach(link => {
             const page = link.getAttribute('data-page');
+            const li = link.parentElement;
+            if (!li) return;
             if (menuItems.includes(page)) {
-                link.parentElement?.classList.remove('hidden');
+                li.classList.remove('hidden');
+                li.style.display = '';   // clear any inline display set by CSS role classes
             } else {
-                link.parentElement?.classList.add('hidden');
+                li.classList.add('hidden');
             }
         });
 

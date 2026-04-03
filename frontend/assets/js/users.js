@@ -84,9 +84,10 @@ function updateUserTable() {
     // Store globally for action handlers
     window.currentFilteredUsers = filteredUsers;
 
-    const headers = ['Name', 'Email', 'Role', 'Status', 'Joined'];
+    const headers = ['Name', 'Username', 'Email', 'Role', 'Status', 'Joined'];
     const rows = filteredUsers.map(user => [
-        `<strong>${escapeHtml(user.first_name + ' ' + user.last_name || user.username)}</strong>`,
+        `<strong>${escapeHtml((user.first_name + ' ' + user.last_name).trim() || user.username)}</strong>`,
+        `<code style="font-size:12px;">${escapeHtml(user.username)}</code>`,
         escapeHtml(user.email || 'N/A'),
         `<span class="user-role">${user.role.toUpperCase()}</span>`,
         user.is_active ? getStatusBadge('active') : getStatusBadge('inactive'),
@@ -173,7 +174,16 @@ function editUser(index) {
                 { value: 'admin', label: 'Administrator' }
             ]
         },
-        // Pre-fill faculty fields if they exist (need to check where these are stored in the backend response)
+        {
+            id: 'password', name: 'password', label: 'New Password',
+            type: 'password', placeholder: 'Leave blank to keep current password',
+            value: ''
+        },
+        {
+            id: 'confirm_password', name: 'confirm_password', label: 'Confirm New Password',
+            type: 'password', placeholder: 'Repeat new password',
+            value: ''
+        },
         {
             id: 'qualification', name: 'qualification', label: 'Qualification',
             conditional: { field: 'role', value: 'teacher' },
@@ -201,9 +211,27 @@ function editUser(index) {
         const formData = new FormData(form);
         const userData = Object.fromEntries(formData.entries());
 
+        // Validate password fields
+        const newPassword = userData.password || '';
+        const confirmPassword = userData.confirm_password || '';
+        delete userData.confirm_password;
+
+        if (newPassword) {
+            if (newPassword.length < 6) {
+                showToast('Password must be at least 6 characters.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showToast('Passwords do not match.', 'error');
+                return;
+            }
+        } else {
+            delete userData.password; // don't send empty password
+        }
+
         try {
             API.showLoading();
-            const response = await AdminAPI.updateUser(user.id, userData);
+            await AdminAPI.updateUser(user.id, userData);
             showToast('User updated successfully', 'success');
             closeModal();
             await initUsers();

@@ -97,11 +97,22 @@ function getStatusBadge(status) {
         'approved': { class: 'badge-success', text: 'Approved' },
         'rejected': { class: 'badge-danger', text: 'Rejected' },
         'completed': { class: 'badge-success', text: 'Completed' },
+        'dropped': { class: 'badge-danger', text: 'Dropped' },
         'present': { class: 'badge-success', text: 'Present' },
         'absent': { class: 'badge-danger', text: 'Absent' },
         'leave': { class: 'badge-warning', text: 'Leave' },
+        'late': { class: 'badge-warning', text: 'Late' },
         'issued': { class: 'badge-info', text: 'Issued' },
         'returned': { class: 'badge-success', text: 'Returned' },
+        'overdue': { class: 'badge-danger', text: 'Overdue' },
+        'lost': { class: 'badge-danger', text: 'Lost' },
+        'draft': { class: 'badge-info', text: 'Draft' },
+        'published': { class: 'badge-success', text: 'Published' },
+        'trial': { class: 'badge-info', text: 'Trial' },
+        'expired': { class: 'badge-danger', text: 'Expired' },
+        'paid': { class: 'badge-success', text: 'Paid' },
+        'failed': { class: 'badge-danger', text: 'Failed' },
+        'refunded': { class: 'badge-info', text: 'Refunded' },
     };
 
     // Handle null/undefined status
@@ -483,13 +494,15 @@ function createTable(headers, data) {
 // Toggle sidebar on mobile
 function toggleSidebar() {
     const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
     sidebar?.classList.toggle('active');
+    overlay?.classList.toggle('active');
 }
 
 // Hide sidebar on navigation
 function hideSidebarOnNavigate() {
-    const sidebar = document.querySelector('.sidebar');
     if (window.innerWidth < 1024) {
-        sidebar?.classList.remove('active');
+        document.querySelector('.sidebar')?.classList.remove('active');
+        document.getElementById('sidebarOverlay')?.classList.remove('active');
     }
 }

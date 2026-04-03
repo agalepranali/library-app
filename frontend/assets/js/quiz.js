@@ -214,9 +214,21 @@ async function deleteQuiz(index) {
 
 async function attemptQuiz(index) {
     const quiz = window.allQuizzes[index];
-    if (quiz) {
-        showToast(`Attempting quiz: ${quiz.title}`, 'info');
-        // Redirect to template-based quiz attempt view
-        window.location.href = `/quiz/${quiz.id}/attempt/`;
-    }
+    if (!quiz) return;
+
+    const content = `
+        <div class="empty-state" style="padding:32px 0;">
+            <div class="empty-icon" style="font-size:56px;">📝</div>
+            <div class="empty-title" style="margin-top:16px;">${escapeHtml(quiz.title)}</div>
+            <div class="empty-message" style="margin-top:8px;">
+                <strong>${quiz.total_questions || 0}</strong> questions &nbsp;·&nbsp;
+                <strong>${quiz.duration_minutes || '—'}</strong> min &nbsp;·&nbsp;
+                <strong>${quiz.total_marks || 0}</strong> marks
+            </div>
+            <p class="text-muted" style="margin-top:16px; font-size:14px;">
+                Online quiz attempt is coming soon. Please contact your teacher to take this quiz.
+            </p>
+        </div>
+    `;
+    showModal('Quiz Details', content);
 }

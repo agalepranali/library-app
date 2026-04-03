@@ -110,6 +110,15 @@ function formatImageUrl(url) {
     return CONFIG.MEDIA_BASE_URL + url;
 }
 
+// Apply saved theme immediately to prevent flash of wrong theme
+(function () {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && prefersDark)) {
+        document.body.classList.add('dark');
+    }
+})();
+
 // Debug mode (set to true for development)
 const DEBUG = true;
 

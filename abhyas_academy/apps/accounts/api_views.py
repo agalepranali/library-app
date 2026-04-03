@@ -204,8 +204,8 @@ class UserDetailAPIView(APIView):
         except User.DoesNotExist:
             return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        allowed_fields = ['first_name', 'last_name', 'email', 'role', 'is_active']
-        
+        allowed_fields = ['first_name', 'last_name', 'email', 'role', 'is_active', 'username']
+
         # If frontend sends 'name', parse it into first and last name
         if 'name' in request.data:
             name_parts = request.data['name'].strip().split(' ', 1)
@@ -219,11 +219,19 @@ class UserDetailAPIView(APIView):
             if field in request.data:
                 setattr(user, field, request.data[field])
 
+        # Handle password update separately (must use set_password to hash it)
+        new_password = request.data.get('password', '').strip()
+        if new_password:
+            if len(new_password) < 6:
+                return Response({'error': 'Password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+            user.set_password(new_password)
+
         user.save()
         return Response({
             'message': 'User updated successfully.',
             'user': {
                 'id': user.id,
+                'username': user.username,
                 'email': user.email,
                 'first_name': user.first_name,
                 'last_name': user.last_name,

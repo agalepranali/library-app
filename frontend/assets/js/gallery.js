@@ -80,15 +80,16 @@ function renderGalleryList(items) {
 }
 
 function previewImage(url, title) {
+    const safeUrl = escapeHtml(url);
+    const safeTitle = escapeHtml(title);
     const content = `
         <div class="image-preview-container">
-            <img src="${url}" alt="${title}" style="width:100%; border-radius:8px;">
-            ${title ? `<div class="text-center mt-3"><p class="font-bold">${title}</p></div>` : ''}
+            <img src="${safeUrl}" alt="${safeTitle}" style="width:100%; border-radius:8px; display:block;">
+            ${safeTitle ? `<div class="text-center mt-3"><p style="font-weight:700;">${safeTitle}</p></div>` : ''}
         </div>
     `;
-    showModal(title || 'Image Preview', content);
-    // Add custom class to modal for large view
-    document.getElementById('appModal').classList.add('image-preview-modal');
+    showModal(safeTitle || 'Image Preview', content);
+    document.getElementById('appModal')?.classList.add('image-preview-modal');
 }
 
 function showUploadPhotoModal() {

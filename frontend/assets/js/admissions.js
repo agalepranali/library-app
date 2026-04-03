@@ -101,9 +101,13 @@ function renderAdmissionsList(admissions) {
     ]);
 
     const user = Auth.getCurrentUser();
-    const actions = (user.role === 'admin' || user.role === 'teacher') ? [
+    const isAdmin = user.role === 'admin';
+    const isAdminOrTeacher = isAdmin || user.role === 'teacher';
+
+    const actions = isAdminOrTeacher ? [
         { type: 'view', label: 'View', onClick: 'viewAdmission' },
-        { type: 'edit', label: 'Process', onClick: 'processAdmission' }
+        { type: 'edit', label: 'Process', onClick: 'processAdmission' },
+        ...(isAdmin ? [{ type: 'delete', label: 'Delete', onClick: 'deleteAdmission' }] : [])
     ] : [];
 
     admissionsContent.innerHTML = createDataTable(headers, rows, actions);
@@ -185,6 +189,29 @@ async function promptRejectAdmission(admissionId) {
         initAdmissions();
     } catch (err) {
         showToast(err.message, 'error');
+    } finally {
+        API.hideLoading();
+    }
+}
+
+async function deleteAdmission(index) {
+    const admission = window.allAdmissions[index];
+    if (!admission) return;
+
+    const name = escapeHtml((admission.first_name || '') + ' ' + (admission.last_name || '')).trim();
+    const confirmed = await showConfirmDialog(
+        `Permanently delete the admission for "${name}"?\n\nThis action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+        API.showLoading();
+        await AdminAPI.deleteAdmission(admission.id);
+        showToast(`Admission for ${name} deleted successfully.`, 'success');
+        closeModal();
+        initAdmissions();
+    } catch (err) {
+        showToast(err.message || 'Failed to delete admission.', 'error');
     } finally {
         API.hideLoading();
     }

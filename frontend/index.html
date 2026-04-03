@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abhyas Academy - Student Management System</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=14">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=12">
-    <link rel="stylesheet" href="assets/css/admin-forms.css?v=12">
+    <link rel="stylesheet" href="assets/css/style.css?v=18">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=15">
+    <link rel="stylesheet" href="assets/css/admin-forms.css?v=15">
 </head>
 
 <body>
@@ -80,10 +80,25 @@
                             <span id="userDisplayName" class="user-name">User</span>
                             <span id="userRole" class="user-role">Role</span>
                         </div>
+                        <!-- Theme toggle switch -->
+                        <label class="theme-toggle" title="Toggle dark / light theme" aria-label="Toggle theme">
+                            <span class="theme-toggle-icon" id="themeIcon">☀️</span>
+                            <span class="theme-switch">
+                                <input type="checkbox" id="themeToggle" onchange="toggleTheme(this.checked)">
+                                <span class="theme-switch-track"></span>
+                            </span>
+                            <span class="theme-toggle-icon" id="themeIconDark">🌙</span>
+                        </label>
                         <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+                        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+                            <span></span><span></span><span></span>
+                        </button>
                     </div>
                 </div>
             </nav>
+
+            <!-- Sidebar overlay (mobile) -->
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
             <!-- Sidebar for Desktop -->
             <div class="sidebar">
@@ -96,59 +111,61 @@
                         </a></li>
 
                     <li class="menu-divider">ACADEMICS</li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="courses" class="sidebar-item">
                             <span class="icon">📚</span> Courses
                         </a>
                     </li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="attendance" class="sidebar-item">
                             <span class="icon">📅</span> Attendance
                         </a>
                     </li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="results" class="sidebar-item">
                             <span class="icon">🏆</span> Test Results
                         </a>
                     </li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="syllabi" class="sidebar-item">
                             <span class="icon">📑</span> Syllabi
                         </a>
                     </li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="notes" class="sidebar-item">
                             <span class="icon">📝</span> Study Notes
                         </a>
                     </li>
 
                     <li class="menu-divider">ACCOUNTS & AUTH</li>
-                    <li class="admin-only">
+                    <li>
                         <a href="#" data-page="users" class="sidebar-item">
                             <span class="icon">👥</span> User Management
                         </a>
                     </li>
-                    <li><a href="#" data-page="profile" class="sidebar-item">
+                    <li>
+                        <a href="#" data-page="profile" class="sidebar-item">
                             <span class="icon">👤</span> My Profile
-                        </a></li>
+                        </a>
+                    </li>
 
                     <li class="menu-divider">MANAGEMENT</li>
-                    <li class="admin-only faculty-only accountant-only">
+                    <li>
                         <a href="#" data-page="admissions" class="sidebar-item">
                             <span class="icon">🎓</span> Admissions
                         </a>
                     </li>
-                    <li class="admin-only accountant-only student-only">
+                    <li>
                         <a href="#" data-page="payments" class="sidebar-item">
                             <span class="icon">💳</span> Fee Payments
                         </a>
                     </li>
-                    <li class="admin-only librarian-only">
+                    <li>
                         <a href="#" data-page="library" class="sidebar-item">
                             <span class="icon">📖</span> Library
                         </a>
                     </li>
-                    <li class="admin-only faculty-only student-only">
+                    <li>
                         <a href="#" data-page="quiz" class="sidebar-item">
                             <span class="icon">❓</span> Quizzes
                         </a>
@@ -328,25 +345,25 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Scripts -->
-    <script src="assets/js/config.js?v=11"></script>
-    <script src="assets/js/api.js?v=11"></script>
-    <script src="assets/js/auth.js?v=11"></script>
-    <script src="assets/js/admin-validation.js?v=11"></script>
-    <script src="assets/js/ui.js?v=11"></script>
-    <script src="assets/js/dashboard.js?v=11"></script>
-    <script src="assets/js/profile.js?v=11"></script>
-    <script src="assets/js/courses.js?v=11"></script>
-    <script src="assets/js/attendance.js?v=11"></script>
-    <script src="assets/js/results.js?v=11"></script>
-    <script src="assets/js/library.js?v=11"></script>
-    <script src="assets/js/payments.js?v=11"></script>
-    <script src="assets/js/quiz.js?v=11"></script>
-    <script src="assets/js/admissions.js?v=11"></script>
-    <script src="assets/js/syllabi.js?v=11"></script>
-    <script src="assets/js/notes.js?v=11"></script>
-    <script src="assets/js/gallery.js?v=11"></script>
-    <script src="assets/js/users.js?v=11"></script>
-    <script src="assets/js/app.js?v=11"></script>
+    <script src="assets/js/config.js?v=15"></script>
+    <script src="assets/js/api.js?v=15"></script>
+    <script src="assets/js/auth.js?v=15"></script>
+    <script src="assets/js/admin-validation.js?v=15"></script>
+    <script src="assets/js/ui.js?v=15"></script>
+    <script src="assets/js/dashboard.js?v=15"></script>
+    <script src="assets/js/profile.js?v=15"></script>
+    <script src="assets/js/courses.js?v=15"></script>
+    <script src="assets/js/attendance.js?v=15"></script>
+    <script src="assets/js/results.js?v=15"></script>
+    <script src="assets/js/library.js?v=15"></script>
+    <script src="assets/js/payments.js?v=15"></script>
+    <script src="assets/js/quiz.js?v=15"></script>
+    <script src="assets/js/admissions.js?v=15"></script>
+    <script src="assets/js/syllabi.js?v=15"></script>
+    <script src="assets/js/notes.js?v=15"></script>
+    <script src="assets/js/gallery.js?v=15"></script>
+    <script src="assets/js/users.js?v=16"></script>
+    <script src="assets/js/app.js?v=15"></script>
 </body>
 
 </html>

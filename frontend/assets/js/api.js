@@ -381,6 +381,10 @@ const AdminAPI = {
         });
     },
 
+    async deleteAdmission(admissionId) {
+        return API.delete(`/admission/${admissionId}/`);
+    },
+
     async getPayments() {
         return API.get('/payments/');
     },
@@ -449,6 +453,11 @@ const AcademicAPI = {
 
     async deleteNote(noteId) {
         return API.delete(`/academics/notes/${noteId}/`);
+    },
+
+    // Alias used by quiz.js and notes.js
+    async getCourseSubjects(courseId) {
+        return API.get(`/courses/${courseId}/subjects/`, false);
     },
 };
 
